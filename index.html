@@ -554,20 +554,6 @@
             </div>
             
             <div class="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 relative bg-[#0B0D14]/80 overscroll-contain">
-                <!-- Banner grande de Nuevas Versiones Pro / Lite Ya a la Venta -->
-                <div id="modal-upcoming-banner" class="bg-gradient-to-r from-[#171A26] via-[#221726] to-[#171A26] text-white p-6 md:p-8 rounded-3xl mb-6 text-center shadow-apple-lg border border-slot-red/60 relative overflow-hidden">
-                    <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-widest px-4 py-1 rounded-full mb-3 shadow">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>¡DISPONIBLES AHORA MISMO!</span>
-                    </div>
-                    <h4 id="modal-upcoming-title" class="font-sans font-extrabold text-2xl sm:text-4xl md:text-5xl tracking-tight uppercase text-white drop-shadow-md leading-tight">
-                        NUEVAS VERSIONES PRO — ¡YA A LA VENTA!
-                    </h4>
-                    <p id="modal-upcoming-sub" class="font-sans font-bold text-lg sm:text-2xl md:text-3xl text-yellow-400 uppercase tracking-widest mt-2 drop-shadow">
-                        TODO CON MÁS PRECISIÓN 100 X 100
-                    </p>
-                </div>
-
                 <div class="bg-white/[0.05] border border-white/10 p-6 md:p-8 rounded-3xl mb-8 flex flex-col md:flex-row gap-8 items-start">
                     <div class="flex-1"><p id="modal-desc" class="text-gray-200 text-lg font-light leading-relaxed"></p></div>
                     <div class="w-full md:w-1/3">
@@ -575,8 +561,8 @@
                         <ul id="modal-features" class="space-y-3 text-sm text-gray-200"></ul>
                     </div>
                 </div>
-                <!-- Contenedor destacado para vídeos (Doble de grandes y en Autoplay) -->
-                <div id="modal-videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 empty:hidden"></div>
+                <!-- Contenedor destacado para vídeos (Grandes y centrados en Autoplay) -->
+                <div id="modal-videos-grid" class="flex flex-col items-center justify-center gap-8 mb-10 empty:hidden"></div>
                 <div id="modal-gallery" class="masonry pb-10"></div>
             </div>
         </div>
@@ -1849,14 +1835,6 @@
             document.getElementById('modal-title').innerText = prog.title[currentLang];
             document.getElementById('modal-desc').innerText = prog.descLong[currentLang];
 
-            const isLiteVersion = prog.id === 'krono-dual-v3' || prog.id === 'krono-personal-v3';
-            const upcomingTitle = document.getElementById('modal-upcoming-title');
-            if (upcomingTitle) {
-                upcomingTitle.innerText = isLiteVersion
-                    ? "NUEVAS VERSIONES LITE — ¡YA A LA VENTA!"
-                    : "NUEVAS VERSIONES PRO — ¡YA A LA VENTA!";
-            }
-            
             const featuresList = document.getElementById('modal-features');
             featuresList.innerHTML = '';
             prog.features[currentLang].forEach(feat => {
@@ -1900,7 +1878,7 @@
 
                 if (isVideoPosition && videosGrid) {
                     const vidCard = document.createElement('div');
-                    vidCard.className = 'group cursor-pointer w-full relative aspect-video rounded-2xl overflow-hidden shadow-apple-lg border border-white/20 bg-black';
+                    vidCard.className = 'group cursor-pointer w-full max-w-4xl mx-auto relative aspect-video rounded-3xl overflow-hidden shadow-apple-lg border border-white/25 bg-black';
                     vidCard.onclick = () => openLightbox(videoSrc, 'video', videoSrc);
                     vidCard.innerHTML = `
                         <div class="absolute inset-0 bg-[#10131C] flex flex-col items-center justify-center text-gray-500 p-4 text-center z-0">
