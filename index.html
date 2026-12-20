@@ -7,6 +7,15 @@
     <meta name="description" content="SlotSoftware: La plataforma definitiva para diseño de circuitos y gestión de carreras de Slot.">
     <title>SLOTSOFTWARE | Ingeniería de Competición</title>
     
+    <!-- Google Analytics 4 (Ilimitado y en tiempo real usando tu ID oficial de Firebase) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP0Y1GEXCC"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-QP0Y1GEXCC');
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
@@ -226,8 +235,8 @@
         <button onclick="openAnalyticsModal()" class="bg-yellow-400 text-black px-3.5 py-1 rounded-full text-[11px] font-extrabold hover:bg-yellow-300 transition-all cursor-pointer shadow-md flex items-center gap-1.5">
             📊 Ver Visitas en Vivo (<span id="admin-visit-counter">0</span>)
         </button>
-        <button onclick="SlotTracker.testReport()" class="bg-white/95 text-black px-3 py-1 rounded-full text-[10px] font-extrabold hover:bg-white transition-colors cursor-pointer shadow">
-            🔔 Probar Correo Web3Forms
+        <button onclick="openAnalyticsModal(true)" class="bg-white/95 text-black px-3 py-1 rounded-full text-[10px] font-extrabold hover:bg-white transition-colors cursor-pointer shadow">
+            📱 Avisos al Móvil (Sin Límite)
         </button>
     </div>
 
@@ -235,26 +244,54 @@
     <div id="analytics-modal" class="fixed inset-0 z-[95] hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-2 sm:p-4">
         <div class="fixed inset-0 bg-black/80 backdrop-blur-xl" onclick="closeAnalyticsModal()"></div>
         <div class="mac-glass-panel relative z-10 w-full max-w-5xl max-h-[88vh] rounded-3xl overflow-hidden flex flex-col">
-            <div class="mac-window-bar px-5 py-3 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-medium text-gray-400 tracking-wide">Telemetry Monitor — Firebase Cloud Live</span>
+            <div class="mac-window-bar px-5 py-3 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-medium text-gray-400 tracking-wide">Telemetry Monitor — Firebase + GA4</span>
+                    <span id="firebase-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300 border border-white/15">⏳ Conectando nube...</span>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button onclick="toggleMobilePushPanel()" class="bg-[#2997FF]/20 hover:bg-[#2997FF] text-blue-200 hover:text-white border border-[#2997FF]/40 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer">
+                        📱 Avisos Móvil
+                    </button>
+                    <button onclick="exportVisitsCSV()" class="bg-emerald-500/20 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer">
+                        📥 Exportar CSV
+                    </button>
                     <button onclick="clearCloudAnalytics()" class="bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer">
-                        🗑️ Limpiar Historial
+                        🗑️ Limpiar
                     </button>
                     <button onclick="closeAnalyticsModal()" class="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full transition-colors cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
             </div>
-            <div class="px-6 py-4 border-b border-white/10 bg-white/[0.02]">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-yellow-400 block">Conectado a tu Nube Firebase en Tiempo Real</span>
-                <h3 class="font-sans font-bold text-xl md:text-2xl text-white">📊 Registro Fiable de Visitas, Países y Actividad</h3>
+            <div class="px-6 py-4 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-yellow-400 block">Web3Forms reservado 100% para compras • Visitas ilimitadas en Firebase & Google Analytics</span>
+                    <h3 class="font-sans font-bold text-xl md:text-2xl text-white">📊 Registro de Visitas, Países, Ciudades y Origen</h3>
+                </div>
+                <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 py-2 rounded-full transition-colors">
+                    📈 Abrir Google Analytics →
+                </a>
             </div>
+
+            <!-- Panel desplegable para configurar Notificaciones Push Gratuitas al Móvil (ntfy.sh) -->
+            <div id="mobile-push-panel" class="hidden p-4 md:px-6 bg-[#121829] border-b border-[#2997FF]/30">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex-1 text-xs text-gray-300 space-y-1">
+                        <h4 class="text-sm font-bold text-white flex items-center gap-2">📱 Recibir avisos instantáneos en tu móvil gratis (con la app <span class="text-[#2997FF]">ntfy</span>)</h4>
+                        <p>1. Instala la app gratuita <strong>ntfy</strong> en tu móvil (Android o iPhone). 2. Pulsa <strong>"+"</strong> y suscríbete a un nombre secreto inventado por ti (ej: <code class="bg-black/40 px-1.5 py-0.5 rounded text-yellow-300">slotsoftware-avisos-7821</code>). 3. Escríbelo aquí y guarda:</p>
+                    </div>
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+                        <input type="text" id="ntfy-topic-input" class="flex-1 md:w-60 px-3.5 py-2 rounded-xl bg-white/10 text-white border border-white/20 text-xs focus:ring-2 focus:ring-[#2997FF] outline-none" placeholder="Ej: slotsoftware-avisos-7821">
+                        <button onclick="saveMobilePushConfig()" class="bg-[#2997FF] hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer transition-colors">Guardar</button>
+                        <button onclick="SlotTracker.testMobilePush()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer transition-colors">Probar</button>
+                    </div>
+                </div>
+            </div>
+
             <div class="p-4 md:p-6 bg-black/30 border-b border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="bg-white/[0.05] p-3.5 rounded-2xl border border-white/10">
-                    <span class="text-[10px] font-bold uppercase text-gray-400 block">Visitas Registradas</span>
+                    <span class="text-[10px] font-bold uppercase text-gray-400 block">Visitas Totales</span>
                     <span id="stat-total-visits" class="text-2xl font-extrabold text-white">0</span>
                 </div>
                 <div class="bg-white/[0.05] p-3.5 rounded-2xl border border-white/10">
@@ -262,7 +299,7 @@
                     <span id="stat-devices" class="text-lg font-extrabold text-[#2997FF]">0 📱 / 0 💻</span>
                 </div>
                 <div class="bg-white/[0.05] p-3.5 rounded-2xl border border-white/10">
-                    <span class="text-[10px] font-bold uppercase text-gray-400 block">Países Detectados</span>
+                    <span class="text-[10px] font-bold uppercase text-gray-400 block">Países Top</span>
                     <span id="stat-countries" class="text-xs sm:text-sm font-extrabold text-purple-300 leading-tight block mt-1">🌍 Detectando...</span>
                 </div>
                 <div class="bg-white/[0.05] p-3.5 rounded-2xl border border-white/10">
@@ -1038,7 +1075,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD42jUfZAHQxgB_sufnWFjpNbkyxeQq640",
@@ -1050,10 +1087,13 @@
             measurementId: "G-QP0Y1GEXCC"
         };
 
-        let auth, db, textsDocRef, visitsDocRef, reviewsDocRef;
+        let auth, db, textsDocRef, visitsDocRef, reviewsDocRef, notifyConfigDocRef;
         window.savedCloudTexts = window.savedCloudTexts || JSON.parse(localStorage.getItem('slot_cloud_texts')) || {};
         window.cloudVisitsList = JSON.parse(localStorage.getItem('slot_cloud_visits')) || [];
+        window.cloudTotalVisits = Number(localStorage.getItem('slot_cloud_total_visits')) || window.cloudVisitsList.length || 0;
+        window.cloudNtfyTopic = localStorage.getItem('slot_cloud_ntfy_topic') || '';
         window.cloudProgramReviews = JSON.parse(localStorage.getItem('slot_cloud_reviews')) || null;
+        window.firebaseSyncStatus = { ok: false, text: '⏳ Conectando a Firebase...' };
         window.useFirebase = false;
 
         function showAdminToast(msg, isError = false) {
@@ -1073,6 +1113,17 @@
                 toast.classList.add('opacity-0', '-translate-y-4');
             }, 4500);
         }
+        window.showAdminToast = showAdminToast;
+
+        function setFirebaseStatus(ok, text) {
+            window.firebaseSyncStatus = { ok, text };
+            const badge = document.getElementById('firebase-status-badge');
+            if (!badge) return;
+            badge.innerText = text;
+            badge.className = ok
+                ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/40';
+        }
 
         if (firebaseConfig.apiKey !== "PEGAR_AQUI_TU_API_KEY") {
             try {
@@ -1082,9 +1133,11 @@
                 textsDocRef = doc(db, 'novedades', 'textos_galeria_web');
                 visitsDocRef = doc(db, 'novedades', 'registro_visitas_web');
                 reviewsDocRef = doc(db, 'novedades', 'valoraciones_programas_web');
+                notifyConfigDocRef = doc(db, 'novedades', 'config_notificaciones_web');
                 window.useFirebase = true;
             } catch (e) {
                 console.warn("Advertencia: No se pudo iniciar Firebase. Revisa las credenciales.");
+                setFirebaseStatus(false, '🔴 Error al iniciar Firebase');
             }
         }
 
@@ -1102,13 +1155,34 @@
             });
 
             onSnapshot(visitsDocRef, (snapshot) => {
-                if (snapshot.exists() && Array.isArray(snapshot.data().sessions)) {
-                    window.cloudVisitsList = snapshot.data().sessions;
-                    localStorage.setItem('slot_cloud_visits', JSON.stringify(window.cloudVisitsList));
+                setFirebaseStatus(true, '🟢 Nube Firebase Conectada');
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    if (Array.isArray(data.sessions)) {
+                        window.cloudVisitsList = data.sessions;
+                        localStorage.setItem('slot_cloud_visits', JSON.stringify(window.cloudVisitsList));
+                    }
+                    window.cloudTotalVisits = typeof data.totalCount === 'number'
+                        ? data.totalCount
+                        : window.cloudVisitsList.length;
+                    localStorage.setItem('slot_cloud_total_visits', String(window.cloudTotalVisits));
                 }
                 if (window.renderAnalyticsUI) window.renderAnalyticsUI();
             }, (error) => {
                 console.warn("Aviso al leer visitas en Firebase:", error.message);
+                setFirebaseStatus(false, '🔴 Reglas Firebase bloqueando lectura');
+            });
+
+            onSnapshot(notifyConfigDocRef, (snapshot) => {
+                if (snapshot.exists() && typeof snapshot.data().ntfyTopic === 'string') {
+                    window.cloudNtfyTopic = snapshot.data().ntfyTopic.trim();
+                    localStorage.setItem('slot_cloud_ntfy_topic', window.cloudNtfyTopic);
+                    const input = document.getElementById('ntfy-topic-input');
+                    if (input && !input.matches(':focus')) input.value = window.cloudNtfyTopic;
+                    if (window.SlotTracker) window.SlotTracker.trySendPendingPush();
+                }
+            }, (error) => {
+                console.warn("Aviso al leer config de avisos:", error.message);
             });
 
             onSnapshot(reviewsDocRef, (snapshot) => {
@@ -1184,33 +1258,73 @@
         };
 
         window.syncVisitSessionToCloud = async function(sessionObj) {
-            let list = Array.isArray(window.cloudVisitsList) ? [...window.cloudVisitsList] : [];
-            const idx = list.findIndex(s => s.id === sessionObj.id);
-            if (idx >= 0) {
-                list[idx] = sessionObj;
-            } else {
-                list.unshift(sessionObj);
-            }
-            list = list.slice(0, 80);
-            window.cloudVisitsList = list;
-            localStorage.setItem('slot_cloud_visits', JSON.stringify(list));
+            // Actualización inmediata local para respuesta instantánea en pantalla
+            let localList = Array.isArray(window.cloudVisitsList) ? [...window.cloudVisitsList] : [];
+            const localIdx = localList.findIndex(s => s.id === sessionObj.id);
+            const isNewLocal = localIdx < 0;
+            if (localIdx >= 0) localList[localIdx] = sessionObj;
+            else localList.unshift(sessionObj);
+            localList = localList.slice(0, 150);
+            window.cloudVisitsList = localList;
+            if (isNewLocal) window.cloudTotalVisits = Math.max(window.cloudTotalVisits + 1, localList.length);
+            localStorage.setItem('slot_cloud_visits', JSON.stringify(localList));
+            localStorage.setItem('slot_cloud_total_visits', String(window.cloudTotalVisits));
             if (window.renderAnalyticsUI) window.renderAnalyticsUI();
 
             if (!window.useFirebase || !auth?.currentUser) return;
             try {
-                await setDoc(visitsDocRef, { sessions: list });
+                // Leer primero la lista real de Firebase para NO sobrescribir ni borrar visitas de otros usuarios
+                const snap = await getDoc(visitsDocRef);
+                const remoteData = snap.exists() ? snap.data() : {};
+                let remoteList = Array.isArray(remoteData.sessions) ? [...remoteData.sessions] : [];
+                let remoteTotal = typeof remoteData.totalCount === 'number' ? remoteData.totalCount : remoteList.length;
+
+                const remoteIdx = remoteList.findIndex(s => s.id === sessionObj.id);
+                if (remoteIdx >= 0) {
+                    remoteList[remoteIdx] = sessionObj;
+                } else {
+                    remoteList.unshift(sessionObj);
+                    remoteTotal += 1;
+                }
+                remoteList = remoteList.slice(0, 150);
+                await setDoc(visitsDocRef, { totalCount: remoteTotal, sessions: remoteList });
+                setFirebaseStatus(true, '🟢 Nube Firebase Conectada');
             } catch (e) {
                 console.warn("No se pudo sincronizar la visita en Firebase:", e.message);
+                setFirebaseStatus(false, '🔴 Permisos Firebase: revisa Rules');
+            }
+        };
+
+        window.saveNtfyTopicToCloud = async function(topic) {
+            const cleanTopic = (topic || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            window.cloudNtfyTopic = cleanTopic;
+            localStorage.setItem('slot_cloud_ntfy_topic', cleanTopic);
+
+            if (!window.useFirebase || !auth?.currentUser) {
+                showAdminToast("💾 Guardado en este dispositivo (sin conexión Firebase).", true);
+                return;
+            }
+            try {
+                await setDoc(notifyConfigDocRef, { ntfyTopic: cleanTopic });
+                if (cleanTopic) {
+                    showAdminToast(`📱 ¡Avisos al móvil activados en el canal "${cleanTopic}"!`);
+                } else {
+                    showAdminToast("🔕 Avisos al móvil desactivados.");
+                }
+            } catch (e) {
+                showAdminToast("⚠️ Error guardando canal en Firebase: " + e.message, true);
             }
         };
 
         window.clearCloudAnalytics = async function() {
             window.cloudVisitsList = [];
+            window.cloudTotalVisits = 0;
             localStorage.removeItem('slot_cloud_visits');
+            localStorage.removeItem('slot_cloud_total_visits');
             if (window.renderAnalyticsUI) window.renderAnalyticsUI();
             if (window.useFirebase && auth?.currentUser) {
                 try {
-                    await setDoc(visitsDocRef, { sessions: [] });
+                    await setDoc(visitsDocRef, { totalCount: 0, sessions: [] });
                     showAdminToast("🗑️ Historial de visitas limpiado en la nube.");
                 } catch (e) {
                     showAdminToast("⚠️ Error limpiando en la nube.", true);
@@ -2703,46 +2817,81 @@
             return String.fromCodePoint(...codePoints);
         }
 
-        async function detectVisitorCountry() {
-            // Nivel 1: ipapi.co
+        async function fetchJsonWithTimeout(url, timeoutMs = 3500) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
-                const res = await fetch('https://ipapi.co/json/');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.country_name) {
-                        const flag = countryCodeToFlag(data.country_code);
-                        const cityPart = data.city ? ` (${data.city})` : '';
-                        return `${flag} ${data.country_name}${cityPart}`;
-                    }
-                }
-            } catch (e) {}
-
-            // Nivel 2: ipwho.is (respaldo)
-            try {
-                const res = await fetch('https://ipwho.is/');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.success && data.country) {
-                        const flag = countryCodeToFlag(data.country_code);
-                        const cityPart = data.city ? ` (${data.city})` : '';
-                        return `${flag} ${data.country}${cityPart}`;
-                    }
-                }
-            } catch (e) {}
-
-            // Nivel 3: Zona horaria del navegador (si tiene bloqueador estricto)
-            try {
-                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-                if (tz) return `🌐 Zona: ${tz}`;
-            } catch (e) {}
-
-            return '🌍 Desconocido';
+                const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) {
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
-        function openAnalyticsModal() {
+        async function detectVisitorCountry() {
+            // Nivel 1: GeoJS (HTTPS, CORS libre, muy estable y sin bloqueos frecuentes)
+            const geojs = await fetchJsonWithTimeout('https://get.geojs.io/v1/ip/geo.json');
+            if (geojs && geojs.country) {
+                const flag = countryCodeToFlag(geojs.country_code);
+                const city = geojs.city || geojs.region || '';
+                const label = city ? `${flag} ${geojs.country} (${city})` : `${flag} ${geojs.country}`;
+                return { label, country: geojs.country, city: city || 'No especificada', code: geojs.country_code || '' };
+            }
+
+            // Nivel 2: ipwho.is (Respaldo)
+            const ipwho = await fetchJsonWithTimeout('https://ipwho.is/');
+            if (ipwho && ipwho.success !== false && ipwho.country) {
+                const flag = countryCodeToFlag(ipwho.country_code);
+                const city = ipwho.city || ipwho.region || '';
+                const label = city ? `${flag} ${ipwho.country} (${city})` : `${flag} ${ipwho.country}`;
+                return { label, country: ipwho.country, city: city || 'No especificada', code: ipwho.country_code || '' };
+            }
+
+            // Nivel 3: FreeIPAPI (Respaldo adicional)
+            const freeip = await fetchJsonWithTimeout('https://freeipapi.com/api/json');
+            if (freeip && freeip.countryName) {
+                const flag = countryCodeToFlag(freeip.countryCode);
+                const city = freeip.cityName || freeip.regionName || '';
+                const label = city ? `${flag} ${freeip.countryName} (${city})` : `${flag} ${freeip.countryName}`;
+                return { label, country: freeip.countryName, city: city || 'No especificada', code: freeip.countryCode || '' };
+            }
+
+            // Nivel 4: ipapi.co (Último respaldo por IP)
+            const ipapi = await fetchJsonWithTimeout('https://ipapi.co/json/');
+            if (ipapi && ipapi.country_name) {
+                const flag = countryCodeToFlag(ipapi.country_code);
+                const city = ipapi.city || ipapi.region || '';
+                const label = city ? `${flag} ${ipapi.country_name} (${city})` : `${flag} ${ipapi.country_name}`;
+                return { label, country: ipapi.country_name, city: city || 'No especificada', code: ipapi.country_code || '' };
+            }
+
+            // Respaldo final sin red externa: zona horaria del navegador
+            try {
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                const parts = tz.split('/');
+                const fallbackCity = parts[parts.length - 1] ? parts[parts.length - 1].replace(/_/g, ' ') : 'Desconocida';
+                return {
+                    label: tz ? `🌍 Zona ${fallbackCity}` : '🌍 Ubicación no disponible',
+                    country: parts[0] || 'Desconocido',
+                    city: fallbackCity,
+                    code: ''
+                };
+            } catch (e) {
+                return { label: '🌍 Ubicación no disponible', country: 'Desconocido', city: 'Desconocida', code: '' };
+            }
+        }
+
+        function openAnalyticsModal(openPushConfig = false) {
             const modal = document.getElementById('analytics-modal');
             modal.classList.remove('hidden');
             setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            const pushPanel = document.getElementById('mobile-push-panel');
+            const topicInput = document.getElementById('ntfy-topic-input');
+            if (topicInput) topicInput.value = window.cloudNtfyTopic || '';
+            if (pushPanel && openPushConfig) pushPanel.classList.remove('hidden');
             if (window.renderAnalyticsUI) window.renderAnalyticsUI();
         }
 
@@ -2752,10 +2901,75 @@
             setTimeout(() => modal.classList.add('hidden'), 300);
         }
 
+        function toggleMobilePushPanel() {
+            const panel = document.getElementById('mobile-push-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function saveMobilePushConfig() {
+            const input = document.getElementById('ntfy-topic-input');
+            if (!input) return;
+            if (window.saveNtfyTopicToCloud) {
+                window.saveNtfyTopicToCloud(input.value);
+            }
+        }
+
+        function detectTrafficSource() {
+            const ref = (document.referrer || '').toLowerCase();
+            if (!ref) return '🔗 Directo / WhatsApp App';
+            if (ref.includes('google.')) return '🔍 Google';
+            if (ref.includes('youtube.') || ref.includes('youtu.be')) return '▶️ YouTube';
+            if (ref.includes('whatsapp')) return '💬 WhatsApp';
+            if (ref.includes('facebook.') || ref.includes('fb.')) return '📘 Facebook';
+            if (ref.includes('instagram.')) return '📸 Instagram';
+            if (ref.includes('tiktok.')) return '🎵 TikTok';
+            if (ref.includes('github.')) return '🐙 GitHub';
+            try {
+                return '🌐 ' + new URL(document.referrer).hostname.replace('www.', '');
+            } catch (e) {
+                return '🔗 Enlace externo';
+            }
+        }
+
+        window.exportVisitsCSV = function() {
+            const list = window.cloudVisitsList || [];
+            if (list.length === 0) {
+                if (window.showAdminToast) window.showAdminToast("No hay visitas para exportar todavía.", true);
+                return;
+            }
+            const headers = ['Fecha', 'Pais y Ciudad', 'Origen', 'Dispositivo', 'Idioma', 'Tiempo', 'Secciones', 'Acciones'];
+            const rows = list.map(s => [
+                s.date || '',
+                s.country || '',
+                s.source || 'Directo',
+                s.device || '',
+                s.lang || '',
+                s.timeString || '',
+                (s.sections || []).join(' > '),
+                (s.actions || []).join(' | ')
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `visitas-slotsoftware-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            if (window.showAdminToast) window.showAdminToast("📥 Archivo CSV descargado.");
+        };
+
         window.renderAnalyticsUI = function() {
             const list = window.cloudVisitsList || [];
+            const totalHistorical = Math.max(window.cloudTotalVisits || 0, list.length);
             const counterBadge = document.getElementById('admin-visit-counter');
-            if (counterBadge) counterBadge.innerText = list.length;
+            if (counterBadge) counterBadge.innerText = totalHistorical;
+
+            const badge = document.getElementById('firebase-status-badge');
+            if (badge && window.firebaseSyncStatus) {
+                badge.innerText = window.firebaseSyncStatus.text;
+            }
 
             const totalEl = document.getElementById('stat-total-visits');
             const devicesEl = document.getElementById('stat-devices');
@@ -2780,7 +2994,7 @@
                 }
             });
 
-            if (totalEl) totalEl.innerText = list.length;
+            if (totalEl) totalEl.innerText = totalHistorical;
             if (devicesEl) devicesEl.innerText = `${mobileCount} 📱 / ${pcCount} 💻`;
 
             if (countriesEl) {
@@ -2815,12 +3029,17 @@
                     ? `<span class="font-bold text-purple-200 bg-purple-500/20 border border-purple-400/30 px-2.5 py-0.5 rounded-lg">${s.country}</span>`
                     : `<span class="font-semibold text-gray-400 bg-white/10 px-2 py-0.5 rounded-lg">🌍 Ubicación no disponible</span>`;
 
+                const sourceBadge = s.source
+                    ? `<span class="font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-lg">${s.source}</span>`
+                    : '';
+
                 return `
                     <div class="bg-white/[0.05] p-4 rounded-2xl border border-white/10 flex flex-col md:flex-row justify-between gap-3 items-start md:items-center">
                         <div class="space-y-1.5 flex-1">
                             <div class="flex flex-wrap items-center gap-2 text-xs">
                                 <span class="font-extrabold text-white bg-white/10 px-2.5 py-1 rounded-lg">${s.date || 'Hoy'}</span>
                                 ${locationBadge}
+                                ${sourceBadge}
                                 <span class="font-bold text-[#2997FF]">${s.device || 'Dispositivo'}</span>
                                 <span class="text-gray-400 font-semibold uppercase">Idioma: ${s.lang || 'ES'}</span>
                                 <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-2.5 py-0.5 rounded-md">⏱️ ${s.timeString || '0 seg'}</span>
@@ -2842,22 +3061,41 @@
             startDate: new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
             startTime: Date.now(),
             visitorCountry: '🌍 Detectando...',
+            visitorCountryOnly: 'Detectando...',
+            visitorCity: 'Detectando...',
+            trafficSource: detectTrafficSource(),
+            locationResolved: false,
             sectionsViewed: new Set(['Portada']),
             programsClicked: new Set(),
             actionsTaken: new Set(),
-            reportSent: false,
+            pushSent: false,
             
-            init() {
-                detectVisitorCountry().then(loc => {
-                    this.visitorCountry = loc;
-                    this.syncToCloud();
-                });
+            async init() {
+                // 1. Detectar País y Ciudad en cuanto entra el visitante
+                const loc = await detectVisitorCountry();
+                this.visitorCountry = loc.label;
+                this.visitorCountryOnly = loc.country;
+                this.visitorCity = loc.city;
+                this.locationResolved = true;
+                this.syncToCloud();
+
+                // 2. Registrar entrada en Google Analytics 4 con país/ciudad/origen
+                if (typeof gtag === 'function') {
+                    gtag('event', 'visitor_location', {
+                        country: this.visitorCountryOnly,
+                        city: this.visitorCity,
+                        source: this.trafficSource
+                    });
+                }
+
+                // 3. NOTA: Ya NO consumimos Web3Forms con cada visita para reservar su cuota 100% para compras de licencias.
+                // En su lugar, si el admin activó el canal gratuito de ntfy, enviamos notificación push directa al móvil.
+                this.trySendPendingPush();
 
                 const observer = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
                         if (entry.isIntersecting && entry.target.id) {
                             this.sectionsViewed.add(entry.target.id);
-                            this.syncToCloud();
                         }
                     });
                 }, { threshold: 0.25 });
@@ -2868,12 +3106,14 @@
                 window.openModal = (progId) => {
                     this.programsClicked.add(progId);
                     this.logAction(`Abrió galería: ${progId}`);
+                    if (typeof gtag === 'function') gtag('event', 'open_gallery', { program_id: progId });
                     if(originalOpenModal) originalOpenModal(progId);
                 };
 
                 const originalOpenPricing = window.openPricingModal;
                 window.openPricingModal = () => {
                     this.logAction('Consultó Tarifas y Licencias');
+                    if (typeof gtag === 'function') gtag('event', 'open_pricing');
                     if(originalOpenPricing) originalOpenPricing();
                 };
 
@@ -2885,30 +3125,27 @@
                             this.logAction('Clic en Grupo WhatsApp');
                         } else if (href.includes('paypal')) {
                             this.logAction('Clic en Enlace PayPal');
-                        } else {
+                        } else if (!href.includes('analytics.google.com')) {
                             this.logAction(`Probó App: ${href.replace('https://slotsoftware.github.io/', '')}`);
                         }
                     }
                 });
 
+                // Actualizar tiempo en Firebase cada 30 segundos (optimizado para soportar miles de visitas gratis al día)
                 setInterval(() => {
                     if (document.visibilityState === 'visible') {
                         this.syncToCloud();
                     }
-                }, 10000);
-
-                setTimeout(() => this.syncToCloud(), 3000);
+                }, 30000);
 
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'hidden') {
                         this.syncToCloud();
-                        this.sendReport(false);
                     }
                 });
 
                 window.addEventListener('pagehide', () => {
                     this.syncToCloud();
-                    this.sendReport(false);
                 });
             },
 
@@ -2926,6 +3163,8 @@
                     id: this.sessionId,
                     date: this.startDate,
                     country: this.visitorCountry,
+                    city: this.visitorCity,
+                    source: this.trafficSource,
                     seconds: timeSpent,
                     timeString: `${minutes}m ${seconds}s`,
                     device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '📱 Móvil / Tablet' : '💻 PC',
@@ -2938,76 +3177,61 @@
                 }
             },
 
-            buildFormData(isTest = false) {
-                const timeSpent = Math.floor((Date.now() - this.startTime) / 1000);
-                const minutes = Math.floor(timeSpent / 60);
-                const seconds = timeSpent % 60;
-                const timeString = `${minutes} min ${seconds} seg`;
-                
-                const progs = Array.from(this.programsClicked);
-                const programasTexto = progs.length > 0 ? progs.join(', ') : 'Ninguna galería abierta';
-                
-                const acciones = Array.from(this.actionsTaken);
-                const accionesTexto = acciones.length > 0 ? acciones.join(' | ') : 'Navegación general y lectura';
-
-                const formData = new FormData();
-                formData.append("access_key", "c0e9fec2-1bda-4f09-b9ff-6f01e43c5857");
-                formData.append("subject", isTest ? `✅ PRUEBA DE RASTREADOR (${this.visitorCountry})` : `📊 Visita desde ${this.visitorCountry} (${timeString})`);
-                formData.append("from_name", "Rastreador SlotSoftware");
-                formData.append("Pais_y_Ciudad", this.visitorCountry);
-                formData.append("Tiempo_en_web", timeString);
-                formData.append("Que_hizo_el_usuario", accionesTexto);
-                formData.append("Galerias_Vistas", programasTexto);
-                formData.append("Secciones_Recorridas", Array.from(this.sectionsViewed).join(', '));
-                formData.append("Idioma", currentLang.toUpperCase());
-                formData.append("Dispositivo", /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '📱 Móvil / Tablet' : '💻 PC (Escritorio)');
-                formData.append("URL_Visitada", window.location.href);
-                return formData;
-            },
-
-            sendReport(isTest = false) {
-                if (this.reportSent && !isTest) return;
-
-                const timeSpent = Math.floor((Date.now() - this.startTime) / 1000);
-                if (timeSpent < 4 && !isTest) return;
-
-                if (!isTest) this.reportSent = true;
-                const formData = this.buildFormData(isTest);
-
-                if (!isTest && navigator.sendBeacon) {
-                    const queued = navigator.sendBeacon('https://api.web3forms.com/submit', formData);
-                    if (queued) return;
+            trySendPendingPush() {
+                if (this.pushSent || window.isAdmin || !this.locationResolved) return;
+                const topic = (window.cloudNtfyTopic || '').trim();
+                if (!topic) return;
+                if (sessionStorage.getItem('slot_ntfy_sent')) {
+                    this.pushSent = true;
+                    return;
                 }
-
-                fetch('https://api.web3forms.com/submit', {
-                    method: 'POST',
-                    body: formData,
-                    keepalive: true
-                }).catch(err => console.warn("Aviso al enviar reporte:", err));
+                this.pushSent = true;
+                sessionStorage.setItem('slot_ntfy_sent', '1');
+                this.sendMobilePush(topic, false);
             },
 
-            async testReport() {
-                const toast = document.getElementById('admin-toast');
-                const toastMsg = document.getElementById('admin-toast-msg');
-                toastMsg.innerText = "⏳ Probando conexión con Web3Forms...";
-                toast.classList.remove('opacity-0', 'pointer-events-none');
+            async sendMobilePush(topic, isTest = false) {
+                const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Móvil/Tablet' : 'PC';
+                const title = isTest
+                    ? 'Prueba SlotSoftware OK'
+                    : `Nueva visita: ${this.visitorCountryOnly}`;
+                const message = [
+                    `Ubicación: ${this.visitorCountry}`,
+                    `Origen: ${this.trafficSource}`,
+                    `Dispositivo: ${device} (${currentLang.toUpperCase()})`,
+                    `Hora: ${this.startDate}`
+                ].join('\n');
 
                 try {
-                    const formData = this.buildFormData(true);
-                    const res = await fetch('https://api.web3forms.com/submit', {
+                    const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
                         method: 'POST',
-                        body: formData
+                        headers: {
+                            'Title': title,
+                            'Tags': isTest ? 'white_check_mark,racing_car' : 'earth_europe,racing_car'
+                        },
+                        body: message
                     });
-                    const data = await res.json();
-                    if (data.success) {
-                        toastMsg.innerText = `✅ ¡Web3Forms funciona! País detectado: ${this.visitorCountry}`;
-                    } else {
-                        toastMsg.innerText = "❌ Web3Forms bloqueó el envío: " + (data.message || "Límite gratuito superado.");
-                    }
+                    return res.ok;
                 } catch (err) {
-                    toastMsg.innerText = "❌ Bloqueado por AdBlock o red: " + err.message;
+                    console.warn("Aviso al enviar notificación móvil:", err);
+                    return false;
                 }
-                setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 6000);
+            },
+
+            async testMobilePush() {
+                const input = document.getElementById('ntfy-topic-input');
+                const topic = ((input && input.value) || window.cloudNtfyTopic || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!topic) {
+                    if (window.showAdminToast) window.showAdminToast("⚠️ Primero escribe tu nombre de canal ntfy.", true);
+                    return;
+                }
+                if (window.showAdminToast) window.showAdminToast("⏳ Enviando notificación de prueba a tu móvil...");
+                const ok = await this.sendMobilePush(topic, true);
+                if (ok) {
+                    if (window.showAdminToast) window.showAdminToast(`✅ ¡Enviada a "${topic}"! Mira tu app ntfy en el móvil.`);
+                } else {
+                    if (window.showAdminToast) window.showAdminToast("❌ No se pudo enviar. Revisa tu conexión o bloqueador.", true);
+                }
             }
         };
 
