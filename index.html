@@ -321,6 +321,79 @@
             45%, 72% { opacity: 0.3; }
             90%, 100% { opacity: 0.08; }
         }
+
+        /* ===================================================================== */
+        /* OPTIMIZACIÓN PARA MÓVILES EN HORIZONTAL (PANTALLAS DE POCA ALTURA)    */
+        /* ===================================================================== */
+        @media (max-height: 520px) {
+            .glass-nav {
+                height: 42px !important;
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+            .spatial-slide {
+                padding: 46px 42px 54px 42px !important;
+                align-items: center;
+                overflow-y: auto;
+            }
+            .spatial-slide > .spatial-interactive {
+                max-height: calc(100dvh - 102px) !important;
+                overflow-y: auto;
+            }
+            .title-prometheus {
+                font-size: 1.95rem !important;
+                letter-spacing: 0.22em !important;
+                margin-bottom: 0.45rem !important;
+            }
+            #spatial-dock {
+                bottom: 6px !important;
+                padding: 4px 6px !important;
+            }
+            .dock-btn {
+                padding: 4px 10px !important;
+                font-size: 10px !important;
+            }
+            #music-player,
+            a[href*="whatsapp.com"].fixed.bottom-4.right-4 {
+                width: 38px !important;
+                height: 38px !important;
+                bottom: 6px !important;
+            }
+            #music-player {
+                left: 8px !important;
+            }
+            a[href*="whatsapp.com"].fixed.bottom-4.right-4 {
+                right: 8px !important;
+            }
+            #edge-nav-prev,
+            #edge-nav-next {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            #edge-nav-prev { left: 6px !important; }
+            #edge-nav-next { right: 6px !important; }
+            #controls-3d-bar {
+                top: 48px !important;
+                padding: 4px 8px !important;
+                gap: 4px !important;
+            }
+            #controls-3d-bar button {
+                padding: 3px 8px !important;
+                font-size: 9px !important;
+            }
+            /* Showcase en móvil horizontal: los 2 carruseles en paralelo */
+            .spatial-slide[data-slide="1"] .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
+            .spatial-slide[data-slide="1"] .mac-window-bar {
+                padding: 4px 10px !important;
+            }
+            /* Catálogo: altura de imagen ajustada para que quepan los botones */
+            #programs-grid .aspect-video {
+                max-height: 28dvh !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -428,12 +501,13 @@
     <div id="controls-3d-bar" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-40 mac-dock px-3 py-2 rounded-full flex flex-wrap items-center justify-center gap-1.5 max-w-[96vw]">
         <button id="cam-btn-race" onclick="set3DCameraMode('race')" data-i18n="camRace" class="cam-mode-btn bg-[#2997FF] text-white px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">Carrera</button>
         <button id="cam-btn-chase" onclick="set3DCameraMode('chase')" data-i18n="camChase" class="cam-mode-btn bg-white/10 hover:bg-white/20 text-gray-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">Persecución</button>
-        <button id="cam-btn-hood" onclick="set3DCameraMode('hood')" data-i18n="camHood" class="cam-mode-btn bg-white/10 hover:bg-white/20 text-gray-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">Piloto</button>
+        <button id="cam-btn-hood" onclick="set3DCameraMode('hood')" data-i18n="camHood" class="cam-mode-btn bg-white/10 hover:bg-white/20 text-gray-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">Capó</button>
         <button id="cam-btn-360" onclick="set3DCameraMode('360')" data-i18n="cam360" class="cam-mode-btn bg-white/10 hover:bg-white/20 text-gray-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">360º</button>
         <span class="w-px h-4 bg-white/20 mx-0.5"></span>
         <button id="btn-toggle-fences" onclick="toggle3DFences()" class="bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">Vallas ON</button>
         <button id="btn-toggle-dunlop" onclick="toggle3DDunlop()" class="bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">Dunlop ON</button>
         <button id="btn-toggle-forest" onclick="toggle3DForest()" class="bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">🌲 Bosque ON</button>
+        <button id="btn-toggle-sky" onclick="toggle3DSkyMode()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all">🌙 Noche</button>
     </div>
 
     <!-- FLECHAS LATERALES DE NAVEGACIÓN HORIZONTAL -->
@@ -1256,9 +1330,9 @@
                 hudLane1: "CARRIL 1 · GT BLUE", hudLane2: "CARRIL 2 · GT RED", hudLapPrefix: "V",
                 heroBtnExplore: "Explorar Software", heroBtn3D: "🏎️ Conducir Vista 3D", heroBtnTech: "Licencias",
                 heroHint: "Desliza horizontalmente, usa la rueda del ratón o el Dock inferior · Arrastra el fondo para rotar el circuito 3D",
-                camRace: "Carrera", camChase: "Persecución", camHood: "Piloto", cam360: "360º",
+                camRace: "Carrera", camChase: "Persecución", camHood: "Capó", cam360: "360º",
                 fencesOn: "Vallas ON", fencesOff: "Vallas OFF", dunlopOn: "Dunlop ON", dunlopOff: "Dunlop OFF",
-                forestOn: "🌲 Bosque ON", forestOff: "🌲 Bosque OFF",
+                forestOn: "🌲 Bosque ON", forestOff: "🌲 Bosque OFF", skyDay: "☀️ Día", skyNight: "🌙 Noche",
                 showcaseReelTitle: "Showcase Reel · 5 Vídeos", vcarouselPause: "Pausar (2s)", vcarouselResume: "Reanudar (2s)",
                 catalogTitle: "Elige tu herramienta.", catalogGalleryBtn: "VER GALERÍA", btnVote: "★ Votar", btnAcquire: "Adquisición",
                 modalGallerySub: "Galería Completa", liveBadge: "▶ EN VIVO", clickToExpand: "Clic para ampliar",
@@ -1327,9 +1401,9 @@
                 hudLane1: "LANE 1 · GT BLUE", hudLane2: "LANE 2 · GT RED", hudLapPrefix: "L",
                 heroBtnExplore: "Explore Software", heroBtn3D: "🏎️ Drive 3D View", heroBtnTech: "Licenses",
                 heroHint: "Swipe horizontally, use the mouse wheel or the bottom Dock · Drag the background to rotate the 3D circuit",
-                camRace: "Race", camChase: "Chase", camHood: "Driver", cam360: "360°",
+                camRace: "Race", camChase: "Chase", camHood: "Hood", cam360: "360°",
                 fencesOn: "Fences ON", fencesOff: "Fences OFF", dunlopOn: "Dunlop ON", dunlopOff: "Dunlop OFF",
-                forestOn: "🌲 Forest ON", forestOff: "🌲 Forest OFF",
+                forestOn: "🌲 Forest ON", forestOff: "🌲 Forest OFF", skyDay: "☀️ Day", skyNight: "🌙 Night",
                 showcaseReelTitle: "Showcase Reel · 5 Videos", vcarouselPause: "Pause (2s)", vcarouselResume: "Resume (2s)",
                 catalogTitle: "Choose your tool.", catalogGalleryBtn: "VIEW GALLERY", btnVote: "★ Rate", btnAcquire: "Acquire",
                 modalGallerySub: "Full Gallery", liveBadge: "▶ LIVE", clickToExpand: "Click to expand",
@@ -1398,9 +1472,9 @@
                 hudLane1: "VOIE 1 · GT BLUE", hudLane2: "VOIE 2 · GT RED", hudLapPrefix: "T",
                 heroBtnExplore: "Explorer le Logiciel", heroBtn3D: "🏎️ Piloter la Vue 3D", heroBtnTech: "Licences",
                 heroHint: "Glissez horizontalement, utilisez la molette ou le Dock inférieur · Faites glisser l'arrière-plan pour pivoter le circuit 3D",
-                camRace: "Course", camChase: "Poursuite", camHood: "Pilote", cam360: "360°",
+                camRace: "Course", camChase: "Poursuite", camHood: "Capot", cam360: "360°",
                 fencesOn: "Barrières ON", fencesOff: "Barrières OFF", dunlopOn: "Dunlop ON", dunlopOff: "Dunlop OFF",
-                forestOn: "🌲 Forêt ON", forestOff: "🌲 Forêt OFF",
+                forestOn: "🌲 Forêt ON", forestOff: "🌲 Forêt OFF", skyDay: "☀️ Jour", skyNight: "🌙 Nuit",
                 showcaseReelTitle: "Showcase Reel · 5 Vidéos", vcarouselPause: "Pause (2s)", vcarouselResume: "Reprendre (2s)",
                 catalogTitle: "Choisissez votre outil.", catalogGalleryBtn: "VOIR GALERIE", btnVote: "★ Noter", btnAcquire: "Acquérir",
                 modalGallerySub: "Galerie Complète", liveBadge: "▶ EN DIRECT", clickToExpand: "Cliquer pour agrandir",
@@ -1469,9 +1543,9 @@
                 hudLane1: "CORSIA 1 · GT BLUE", hudLane2: "CORSIA 2 · GT RED", hudLapPrefix: "G",
                 heroBtnExplore: "Esplora Software", heroBtn3D: "🏎️ Guida Vista 3D", heroBtnTech: "Licenze",
                 heroHint: "Scorri in orizzontale, usa la rotellina del mouse o il Dock inferiore · Trascina lo sfondo per ruotare il circuito 3D",
-                camRace: "Gara", camChase: "Inseguimento", camHood: "Pilota", cam360: "360°",
+                camRace: "Gara", camChase: "Inseguimento", camHood: "Cofano", cam360: "360°",
                 fencesOn: "Barriere ON", fencesOff: "Barriere OFF", dunlopOn: "Dunlop ON", dunlopOff: "Dunlop OFF",
-                forestOn: "🌲 Bosco ON", forestOff: "🌲 Bosco OFF",
+                forestOn: "🌲 Bosco ON", forestOff: "🌲 Bosco OFF", skyDay: "☀️ Giorno", skyNight: "🌙 Notte",
                 showcaseReelTitle: "Showcase Reel · 5 Video", vcarouselPause: "Pausa (2s)", vcarouselResume: "Riprendi (2s)",
                 catalogTitle: "Scegli il tuo strumento.", catalogGalleryBtn: "VEDI GALLERIA", btnVote: "★ Vota", btnAcquire: "Acquisire",
                 modalGallerySub: "Galleria Completa", liveBadge: "▶ LIVE", clickToExpand: "Clicca per ingrandire",
@@ -1697,6 +1771,8 @@
                 if (dBtn) dBtn.innerText = st.dunlopVisible ? t('dunlopOn') : t('dunlopOff');
                 const foBtn = document.getElementById('btn-toggle-forest');
                 if (foBtn) foBtn.innerText = st.forestVisible ? t('forestOn') : t('forestOff');
+                const sBtn = document.getElementById('btn-toggle-sky');
+                if (sBtn) sBtn.innerText = st.isDayMode ? t('skyDay') : t('skyNight');
             }
         }
 
@@ -1777,46 +1853,20 @@
         window.addEventListener('resize', checkLandscapeOrientation);
         window.addEventListener('orientationchange', () => setTimeout(checkLandscapeOrientation, 120));
 
-        let auto3DCamInterval = null;
-        const auto3DCamModes = ['race', 'chase', 'hood', '360'];
-        let auto3DCamIndex = 0;
-
-        function startAuto3DCameraCycle() {
-            clearInterval(auto3DCamInterval);
-            auto3DCamInterval = setInterval(() => {
-                if (!isPure3D) return;
-                auto3DCamIndex = (auto3DCamIndex + 1) % auto3DCamModes.length;
-                set3DCameraMode(auto3DCamModes[auto3DCamIndex], true);
-            }, 15000);
-        }
-
-        function stopAuto3DCameraCycle() {
-            clearInterval(auto3DCamInterval);
-            auto3DCamInterval = null;
-        }
-
         function togglePure3DView(forceState) {
             isPure3D = typeof forceState === 'boolean' ? forceState : !isPure3D;
             document.body.classList.toggle('view-3d-only', isPure3D);
             const bar = document.getElementById('controls-3d-bar');
             if (bar) bar.classList.toggle('hidden', !isPure3D);
             updateDynamicI18nUI();
-            if (isPure3D) {
-                startAuto3DCameraCycle();
-            } else {
-                stopAuto3DCameraCycle();
-                if (window.Slot3DScene) {
-                    set3DCameraMode('race', true);
-                    window.Slot3DScene.focusSlide(currentSlide);
-                }
+            if (!isPure3D && window.Slot3DScene) {
+                set3DCameraMode('race');
+                window.Slot3DScene.focusSlide(currentSlide);
             }
         }
 
-        function set3DCameraMode(mode, fromAuto = false) {
+        function set3DCameraMode(mode) {
             if (window.Slot3DScene) window.Slot3DScene.setCameraMode(mode);
-            const foundIdx = auto3DCamModes.indexOf(mode);
-            if (foundIdx >= 0) auto3DCamIndex = foundIdx;
-            if (!fromAuto && isPure3D) startAuto3DCameraCycle();
             document.querySelectorAll('.cam-mode-btn').forEach(b => {
                 b.className = 'cam-mode-btn bg-white/10 hover:bg-white/20 text-gray-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all';
             });
@@ -1860,6 +1910,13 @@
                     ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all'
                     : 'bg-white/10 border border-white/20 text-gray-300 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-all';
             }
+        }
+
+        function toggle3DSkyMode() {
+            if (!window.Slot3DScene) return;
+            const isDay = window.Slot3DScene.toggleSkyMode();
+            const btn = document.getElementById('btn-toggle-sky');
+            if (btn) btn.innerText = isDay ? t('skyDay') : t('skyNight');
         }
 
         // Navegación con rueda del ratón y teclado
@@ -2005,9 +2062,9 @@
 
                 card.innerHTML = `
                     <div>
-                        <div class="relative w-full aspect-[3/4] max-h-[44vh] rounded-2xl overflow-hidden bg-[#06080E] border border-white/15 mb-2.5 flex items-center justify-center">
-                            <img src="${prog.img}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl opacity-45 scale-110 pointer-events-none" onerror="handleMediaFallback(this, '${prog.img}')">
-                            <img src="${prog.img}" alt="${prog.title[currentLang]}" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${prog.img}')">
+                        <div class="relative w-full aspect-video max-h-[26vh] rounded-2xl overflow-hidden bg-[#06080E] border border-white/15 mb-2.5 flex items-center justify-center">
+                            <span class="text-gray-500 font-bold text-[10px] uppercase tracking-widest">${prog.img}</span>
+                            <img src="${prog.img}" alt="${prog.title[currentLang]}" class="absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, '${prog.img}')">
                             <span class="absolute top-2 right-2 z-20 bg-black/75 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white/15">★ ${stats.avg} (${stats.count})</span>
                         </div>
                         <h3 class="font-sans font-bold text-sm sm:text-base md:text-lg text-white leading-tight">${prog.title[currentLang]}</h3>
@@ -2068,7 +2125,7 @@
                     vCard.onclick = () => openLightbox(videoSrc, 'video', videoSrc);
                     vCard.innerHTML = `
                         <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-xs font-bold uppercase">${videoSrc}</div>
-                        <video src="${videoSrc}" autoplay loop muted playsinline class="modal-autoplay-video absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${videoSrc}')"></video>
+                        <video src="${videoSrc}" autoplay loop muted playsinline class="modal-autoplay-video absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, '${videoSrc}')"></video>
                         <div data-i18n="liveBadge" class="absolute top-3 right-3 bg-slot-red text-white text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full z-20 pointer-events-none">${t('liveBadge')}</div>
                         <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent text-white text-xs font-bold z-20 pointer-events-none flex justify-between">
                             <span data-i18n="imgVideo">${t('imgVideo')}</span>
@@ -2088,7 +2145,7 @@
                 item.onclick = () => openLightbox(mediaId, 'img', mediaId);
                 item.innerHTML = `
                     <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-[11px] font-bold">${mediaId}</div>
-                    <img src="${mediaId}" alt="${mediaId}" loading="lazy" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${mediaId}')">
+                    <img src="${mediaId}" alt="${mediaId}" loading="lazy" class="absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, '${mediaId}')">
                 `;
                 galleryGrid.appendChild(item);
 
@@ -2098,7 +2155,7 @@
                     extra.onclick = () => openLightbox('77-1.jpg', 'img', '77-1.jpg');
                     extra.innerHTML = `
                         <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-[11px] font-bold">77-1.jpg</div>
-                        <img src="77-1.jpg" alt="77-1.jpg" loading="lazy" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '77-1.jpg')">
+                        <img src="77-1.jpg" alt="77-1.jpg" loading="lazy" class="absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, '77-1.jpg')">
                     `;
                     galleryGrid.appendChild(extra);
                 }
@@ -2645,7 +2702,7 @@
             track.innerHTML = list.map(item => `
                 <div onclick="openLightbox('${item.src}', 'img', '${item.src}')" class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10] cursor-pointer">
                     <span class="text-gray-500 font-bold text-xs uppercase">${item.src} (${item.toolTitle})</span>
-                    <img src="${item.src}" alt="${item.toolTitle}" loading="lazy" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${item.src}')">
+                    <img src="${item.src}" alt="${item.toolTitle}" loading="lazy" class="absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, '${item.src}')">
                 </div>
             `).join('');
             updateVerticalCarouselPosition();
@@ -2724,7 +2781,9 @@
             if (!container || typeof THREE === 'undefined') return;
 
             const scene = new THREE.Scene();
+            let isDayMode = false;
             const nightBg = new THREE.Color(0x070a14);
+            const dayBg = new THREE.Color(0x60a5fa);
             scene.background = nightBg.clone();
             scene.fog = new THREE.Fog(0x070a14, 380, 1600);
 
@@ -4276,8 +4335,16 @@
                     if (activeForestGroup) activeForestGroup.visible = forestVisible;
                     return forestVisible;
                 },
+                toggleSkyMode() {
+                    isDayMode = !isDayMode;
+                    scene.background = (isDayMode ? dayBg : nightBg).clone();
+                    scene.fog.color.copy(scene.background);
+                    hemiLight.intensity = isDayMode ? 1.15 : 0.92;
+                    dirLight.intensity = isDayMode ? 1.65 : 1.35;
+                    return isDayMode;
+                },
                 getState() {
-                    return { fencesVisible, dunlopVisible, forestVisible };
+                    return { fencesVisible, dunlopVisible, forestVisible, isDayMode };
                 }
             };
 
@@ -4364,11 +4431,11 @@
                         cameraTarget.lerp(_worldCar, Math.min(1, dt * 10));
                         camera.lookAt(cameraTarget);
                     } else if (cameraMode === 'hood') {
-                        _desiredCam.copy(_worldCar).addScaledVector(lead.forward, 8.2);
-                        _desiredCam.y += 3.8;
-                        _lookAt.copy(_desiredCam).addScaledVector(lead.forward, 50);
-                        _lookAt.y -= 1.6;
-                        camera.position.lerp(_desiredCam, Math.min(1, dt * 22));
+                        _desiredCam.copy(_worldCar).addScaledVector(lead.forward, -1.5);
+                        _desiredCam.y += 4.6;
+                        _lookAt.copy(_desiredCam).addScaledVector(lead.forward, 48);
+                        _lookAt.y -= 2.0;
+                        camera.position.lerp(_desiredCam, Math.min(1, dt * 18));
                         camera.lookAt(_lookAt);
                     } else if (cameraMode === '360') {
                         if (!isDragging) targetTheta += dt * 0.45;
