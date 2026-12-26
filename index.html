@@ -2006,9 +2006,8 @@
                 card.innerHTML = `
                     <div>
                         <div class="relative w-full aspect-[3/4] max-h-[44vh] rounded-2xl overflow-hidden bg-[#06080E] border border-white/15 mb-2.5 flex items-center justify-center">
-                            <span class="text-gray-500 font-bold text-[10px] uppercase tracking-widest">${prog.img}</span>
                             <img src="${prog.img}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl opacity-45 scale-110 pointer-events-none" onerror="handleMediaFallback(this, '${prog.img}')">
-                            <img src="${prog.img}" alt="${prog.title[currentLang]}" class="relative w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${prog.img}')">
+                            <img src="${prog.img}" alt="${prog.title[currentLang]}" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${prog.img}')">
                             <span class="absolute top-2 right-2 z-20 bg-black/75 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white/15">★ ${stats.avg} (${stats.count})</span>
                         </div>
                         <h3 class="font-sans font-bold text-sm sm:text-base md:text-lg text-white leading-tight">${prog.title[currentLang]}</h3>
