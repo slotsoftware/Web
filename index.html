@@ -16,6 +16,24 @@
         gtag('config', 'G-QP0Y1GEXCC');
     </script>
 
+    <!-- Respaldo temprano de medios (evita ReferenceError en onerror antes de cargar el body) -->
+    <script>
+        window.REMOTE_MEDIA_BASE = 'https://slotsoftware.github.io/';
+        window.handleMediaFallback = function(el, filename) {
+            if (!el || !filename) return;
+            if (!el.dataset.fallbackTried) {
+                el.dataset.fallbackTried = '1';
+                el.src = window.REMOTE_MEDIA_BASE + filename;
+                if (el.tagName === 'VIDEO') {
+                    el.load();
+                    el.play().catch(function() {});
+                }
+            } else {
+                el.style.display = 'none';
+            }
+        };
+    </script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -373,7 +391,7 @@
         <div class="flex items-center gap-2.5 cursor-pointer group" onclick="handleSecretAdminClick()">
             <div class="relative">
                 <div class="absolute -inset-1 bg-gradient-to-r from-[#2997FF] to-[#FF2D37] rounded-xl blur opacity-40 group-hover:opacity-80 transition"></div>
-                <img src="logo.jpg" alt="SlotSoftware" class="relative w-8 h-8 object-contain rounded-lg border border-white/20 bg-black/50" onerror="this.style.display='none'">
+                <img src="logo.jpg" alt="SlotSoftware" class="relative w-8 h-8 object-contain rounded-lg border border-white/20 bg-black/50" onerror="handleMediaFallback(this, 'logo.jpg')">
             </div>
             <div class="flex items-center gap-2">
                 <span class="font-sans text-base sm:text-lg tracking-tight text-white"><strong class="font-extrabold">Slot</strong>Software</span>
@@ -504,23 +522,23 @@
                             <div id="promo-track" class="flex w-full h-full transition-transform duration-700 ease-out">
                                 <div class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10]">
                                     <span class="text-gray-500 font-bold text-xs uppercase tracking-widest">publicidad.mp4</span>
-                                    <video src="publicidad.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10"></video>
+                                    <video src="publicidad.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, 'publicidad.mp4')"></video>
                                 </div>
                                 <div class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10]">
                                     <span class="text-gray-500 font-bold text-xs uppercase tracking-widest">publicidad2.mp4</span>
-                                    <video src="publicidad2.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10"></video>
+                                    <video src="publicidad2.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, 'publicidad2.mp4')"></video>
                                 </div>
                                 <div class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10]">
                                     <span class="text-gray-500 font-bold text-xs uppercase tracking-widest">publicidad3.mp4</span>
-                                    <video src="publicidad3.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10"></video>
+                                    <video src="publicidad3.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, 'publicidad3.mp4')"></video>
                                 </div>
                                 <div class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10]">
                                     <span class="text-gray-500 font-bold text-xs uppercase tracking-widest">publicidad4.mp4</span>
-                                    <video src="publicidad4.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10"></video>
+                                    <video src="publicidad4.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, 'publicidad4.mp4')"></video>
                                 </div>
                                 <div class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10]">
                                     <span class="text-gray-500 font-bold text-xs uppercase tracking-widest">publicidad5.mp4</span>
-                                    <video src="publicidad5.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10"></video>
+                                    <video src="publicidad5.mp4" autoplay loop muted playsinline class="promo-video-item absolute inset-0 w-full h-full object-cover z-10" onerror="handleMediaFallback(this, 'publicidad5.mp4')"></video>
                                 </div>
                             </div>
 
@@ -577,17 +595,17 @@
             <!-- ESTACIÓN 2: CATÁLOGO DE SOFTWARE (CARRUSEL 3D HORIZONTAL) -->
             <!-- ========================================================= -->
             <section class="spatial-slide inactive-right" data-slide="2">
-                <div class="spatial-interactive w-full max-w-6xl flex flex-col items-center">
-                    <div class="text-center mb-4">
+                <div class="spatial-interactive w-full max-w-6xl max-h-[calc(100dvh-155px)] overflow-y-auto thin-scroll flex flex-col items-center px-1">
+                    <div class="text-center mb-3">
                         <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2997FF]">App Store & Telemetry Suite</span>
-                        <h2 class="font-sans font-bold text-2xl sm:text-4xl text-white tracking-tight" data-i18n="catalogTitle">Elige tu herramienta.</h2>
+                        <h2 class="font-sans font-bold text-xl sm:text-3xl md:text-4xl text-white tracking-tight" data-i18n="catalogTitle">Elige tu herramienta.</h2>
                     </div>
 
                     <!-- Selector horizontal rápido de las 6 apps -->
-                    <div id="catalog-pills" class="flex flex-wrap items-center justify-center gap-1.5 mb-4"></div>
+                    <div id="catalog-pills" class="flex flex-wrap items-center justify-center gap-1.5 mb-3"></div>
 
-                    <!-- Tarjeta Destacada + 2 Laterales (sin scroll vertical) -->
-                    <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch" id="programs-grid"></div>
+                    <!-- Tarjeta Destacada + 2 Laterales (adaptado a horizontal) -->
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-stretch" id="programs-grid"></div>
                 </div>
             </section>
 
@@ -786,7 +804,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                             <div>
                                 <div class="flex items-center gap-2 mb-1 cursor-pointer" onclick="handleSecretAdminClick()">
-                                    <img src="logo.jpg" alt="SlotSoftware" class="w-5 h-5 object-contain rounded border border-white/20" onerror="this.style.display='none'">
+                                    <img src="logo.jpg" alt="SlotSoftware" class="w-5 h-5 object-contain rounded border border-white/20" onerror="handleMediaFallback(this, 'logo.jpg')">
                                     <span class="font-sans text-sm text-white"><strong class="font-bold">Slot</strong>Software</span>
                                 </div>
                                 <p class="text-[11px] text-gray-400 leading-snug" data-i18n="footerDesc">El ecosistema de software líder para diseño de circuitos y sistemas de telemetría de automodelismo.</p>
@@ -1966,29 +1984,29 @@
                 const isCenter = slotPos === 1;
                 const stats = getProgramStats(prog.id);
                 const card = document.createElement('div');
-                card.className = `coverflow-card mac-glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between ${isCenter ? 'border-[#2997FF]/60 ring-1 ring-[#2997FF]/35 scale-[1.02] z-10' : 'opacity-75 hover:opacity-100 scale-95 hidden md:flex'}`;
+                card.className = `coverflow-card mac-glass-panel rounded-3xl p-3 sm:p-4 flex flex-col justify-between ${isCenter ? 'border-[#2997FF]/60 ring-1 ring-[#2997FF]/35 scale-[1.01] z-10' : 'opacity-75 hover:opacity-100 scale-95 hidden sm:flex'}`;
                 card.onclick = () => { if (!isCenter) selectCatalogApp(pIdx); };
 
                 card.innerHTML = `
                     <div>
-                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#0A0C12] border border-white/15 mb-3 flex items-center justify-center">
+                        <div class="relative w-full aspect-video max-h-[26vh] rounded-2xl overflow-hidden bg-[#06080E] border border-white/15 mb-2.5 flex items-center justify-center">
                             <span class="text-gray-500 font-bold text-[10px] uppercase tracking-widest">${prog.img}</span>
-                            <img src="${prog.img}" alt="${prog.title[currentLang]}" class="absolute inset-0 w-full h-full object-cover z-10" onerror="this.style.display='none';">
-                            <span class="absolute top-2 right-2 z-20 bg-black/70 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white/15">★ ${stats.avg} (${stats.count})</span>
+                            <img src="${prog.img}" alt="${prog.title[currentLang]}" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${prog.img}')">
+                            <span class="absolute top-2 right-2 z-20 bg-black/75 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white/15">★ ${stats.avg} (${stats.count})</span>
                         </div>
-                        <h3 class="font-sans font-bold text-base sm:text-lg text-white leading-tight">${prog.title[currentLang]}</h3>
-                        <p class="text-gray-300 text-xs mt-1.5 leading-relaxed line-clamp-2">${prog.desc[currentLang]}</p>
+                        <h3 class="font-sans font-bold text-sm sm:text-base md:text-lg text-white leading-tight">${prog.title[currentLang]}</h3>
+                        <p class="text-gray-300 text-[11px] sm:text-xs mt-1 leading-relaxed line-clamp-2">${prog.desc[currentLang]}</p>
                     </div>
-                    <div class="mt-4 flex flex-col gap-2">
+                    <div class="mt-3 flex flex-col gap-1.5">
                         <div class="flex gap-2">
-                            <button onclick="openModal('${prog.id}'); event.stopPropagation();" class="flex-1 bg-white text-black hover:bg-gray-200 py-2 rounded-full text-[11px] font-bold uppercase cursor-pointer">
+                            <button onclick="openModal('${prog.id}'); event.stopPropagation();" class="flex-1 bg-white text-black hover:bg-gray-200 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-[11px] font-bold uppercase cursor-pointer">
                                 ${t('catalogGalleryBtn')}
                             </button>
-                            <button onclick="openReviewsModal('${prog.id}'); event.stopPropagation();" class="px-3 bg-white/10 hover:bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 py-2 rounded-full text-[11px] font-bold cursor-pointer" title="Reviews">
+                            <button onclick="openReviewsModal('${prog.id}'); event.stopPropagation();" class="px-2.5 sm:px-3 bg-white/10 hover:bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-[11px] font-bold cursor-pointer" title="Reviews">
                                 ${t('btnVote')}
                             </button>
                         </div>
-                        <a href="${prog.link}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="w-full text-center bg-[#2997FF]/20 hover:bg-[#2997FF] border border-[#2997FF]/45 text-white py-1.5 rounded-full text-[11px] font-bold uppercase transition-colors">
+                        <a href="${prog.link}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="w-full text-center bg-[#2997FF]/20 hover:bg-[#2997FF] border border-[#2997FF]/45 text-white py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase transition-colors">
                             ${t('btnAcquire')} →
                         </a>
                     </div>
@@ -2034,7 +2052,7 @@
                     vCard.onclick = () => openLightbox(videoSrc, 'video', videoSrc);
                     vCard.innerHTML = `
                         <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-xs font-bold uppercase">${videoSrc}</div>
-                        <video src="${videoSrc}" autoplay loop muted playsinline class="modal-autoplay-video absolute inset-0 w-full h-full object-cover z-10"></video>
+                        <video src="${videoSrc}" autoplay loop muted playsinline class="modal-autoplay-video absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${videoSrc}')"></video>
                         <div data-i18n="liveBadge" class="absolute top-3 right-3 bg-slot-red text-white text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full z-20 pointer-events-none">${t('liveBadge')}</div>
                         <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent text-white text-xs font-bold z-20 pointer-events-none flex justify-between">
                             <span data-i18n="imgVideo">${t('imgVideo')}</span>
@@ -2050,11 +2068,11 @@
                     : `${(prog.imgStartId || 12) + i - (isVertical ? 1 : 0)}.jpg`;
 
                 const item = document.createElement('div');
-                item.className = `masonry-item cursor-pointer w-full relative ${isVertical ? 'aspect-[9/16]' : 'aspect-video'} min-h-[120px]`;
+                item.className = 'masonry-item cursor-pointer w-full relative aspect-video min-h-[120px] bg-[#06080E]';
                 item.onclick = () => openLightbox(mediaId, 'img', mediaId);
                 item.innerHTML = `
                     <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-[11px] font-bold">${mediaId}</div>
-                    <img src="${mediaId}" alt="${mediaId}" loading="lazy" class="absolute inset-0 w-full h-full object-cover z-10" onerror="this.style.display='none';">
+                    <img src="${mediaId}" alt="${mediaId}" loading="lazy" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${mediaId}')">
                 `;
                 galleryGrid.appendChild(item);
 
@@ -2064,7 +2082,7 @@
                     extra.onclick = () => openLightbox('77-1.jpg', 'img', '77-1.jpg');
                     extra.innerHTML = `
                         <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-[11px] font-bold">77-1.jpg</div>
-                        <img src="77-1.jpg" alt="77-1.jpg" loading="lazy" class="absolute inset-0 w-full h-full object-cover z-10" onerror="this.style.display='none';">
+                        <img src="77-1.jpg" alt="77-1.jpg" loading="lazy" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '77-1.jpg')">
                     `;
                     galleryGrid.appendChild(extra);
                 }
@@ -2095,12 +2113,18 @@
             img.classList.add('hidden');
             vid.classList.add('hidden');
             vid.pause();
+            delete img.dataset.fallbackTried;
+            delete vid.dataset.fallbackTried;
+            img.style.display = '';
+            vid.style.display = '';
 
             if (type === 'video') {
+                vid.onerror = () => handleMediaFallback(vid, src);
                 vid.src = src;
                 vid.classList.remove('hidden');
                 vid.play().catch(() => {});
             } else {
+                img.onerror = () => handleMediaFallback(img, src);
                 img.src = src;
                 img.classList.remove('hidden');
             }
@@ -2605,7 +2629,7 @@
             track.innerHTML = list.map(item => `
                 <div onclick="openLightbox('${item.src}', 'img', '${item.src}')" class="w-full h-full flex-shrink-0 relative flex items-center justify-center bg-[#080A10] cursor-pointer">
                     <span class="text-gray-500 font-bold text-xs uppercase">${item.src} (${item.toolTitle})</span>
-                    <img src="${item.src}" alt="${item.toolTitle}" loading="lazy" class="absolute inset-0 w-full h-full object-cover z-10" onerror="this.style.display='none';">
+                    <img src="${item.src}" alt="${item.toolTitle}" loading="lazy" class="absolute inset-0 w-full h-full object-contain z-10" onerror="handleMediaFallback(this, '${item.src}')">
                 </div>
             `).join('');
             updateVerticalCarouselPosition();
