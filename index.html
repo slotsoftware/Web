@@ -2999,7 +2999,7 @@
                     gltfLoader = new THREE.GLTFLoader();
                     if (THREE.DRACOLoader) {
                         const draco = new THREE.DRACOLoader();
-                        draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
+                        draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
                         draco.setWorkerLimit(2);
                         gltfLoader.setDRACOLoader(draco);
                     }
@@ -4200,60 +4200,80 @@
                     };
 
                     fileList.forEach(fileName => {
-                        const enc = encodeURIComponent(fileName);
-                        const urls = [
-                            `https://raw.githubusercontent.com/slotsoftware/Telemetria/main/decora/${enc}`,
-                            `https://cdn.jsdelivr.net/gh/slotsoftware/Telemetria@main/decora/${enc}`
-                        ];
-
-                        (async () => {
-                            for (const url of urls) {
-                                try {
-                                    const res = await fetch(url);
-                                    if (!res.ok) continue;
-                                    const buffer = await res.arrayBuffer();
-                                    if (currentGenId !== circuitGenId) return;
-                                    const ok = await new Promise((resolve) => {
-                                        gltfLoader.parse(
-                                            buffer,
-                                            '',
-                                            (gltf) => {
-                                                if (currentGenId === circuitGenId) {
-                                                    const baked = bakeTreeImpostor(gltf.scene);
-                                                    if (baked) bakedTrees.push(baked);
-                                                    resolve(!!baked);
-                                                } else {
-                                                    resolve(false);
-                                                }
-                                            },
-                                            () => resolve(false)
-                                        );
-                                    });
-                                    if (ok) break;
-                                } catch (e) {}
-                            }
-                            loadedCount++;
-                            if (loadedCount === fileList.length) finalizeTrees();
-                        })();
+                        const url = `https://raw.githubusercontent.com/slotsoftware/Telemetria/main/decora/${fileName}`;
+                        fetch(url)
+                            .then(res => {
+                                if (!res.ok) throw new Error("404 Tree not found");
+                                return res.blob();
+                            })
+                            .then(blob => {
+                                if (currentGenId !== circuitGenId) return;
+                                const blobUrl = URL.createObjectURL(blob);
+                                gltfLoader.load(blobUrl, (gltf) => {
+                                    URL.revokeObjectURL(blobUrl);
+                                    if (currentGenId === circuitGenId) {
+                                        const baked = bakeTreeImpostor(gltf.scene);
+                                        if (baked) bakedTrees.push(baked);
+                                    }
+                                    loadedCount++;
+                                    if (loadedCount === fileList.length) finalizeTrees();
+                                }, undefined, () => {
+                                    URL.revokeObjectURL(blobUrl);
+                                    loadedCount++;
+                                    if (loadedCount === fileList.length) finalizeTrees();
+                                });
+                            })
+                            .catch(() => {
+                                loadedCount++;
+                                if (loadedCount === fileList.length) finalizeTrees();
+                            });
                     });
                 };
 
-                // Cargar únicamente los árboles del bosque (sin mezclar otros objetos de decora/)
-                loadRealTrees(['pino.glb', 'alamo.glb']);
+                // Lectura en tiempo real del directorio decora (igual que en 3d.html)
+                fetch('https://api.github.com/repos/slotsoftware/Telemetria/contents/decora')
+                    .then(res => {
+                        if (!res.ok) throw new Error("Rate limit o carpeta no encontrada");
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (currentGenId !== circuitGenId) return;
+                        const glbFiles = Array.isArray(data) ? data.filter(f => {
+                            const n = f.name.toLowerCase();
+                            return (n.includes('pino') || n.includes('alamo') || n.includes('arbol') || n.includes('tree')) && (n.endsWith('.glb') || n.endsWith('.gltf'));
+                        }).map(f => f.name) : [];
 
-                // 8. INICIALIZAR LOS 2 COCHES EN PISTA (RESPALDO INMEDIATO + UPGRADE A GLB)
-                const initNow = performance.now();
-                activeCars = [
-                    { lane: 0, distance: 12, baseSpeed: 165, speed: 165, lap: 1, lapStart: initNow, worldPos: new THREE.Vector3(), forward: new THREE.Vector3(1, 0, 0) },
-                    { lane: 1, distance: 0, baseSpeed: 156, speed: 156, lap: 1, lapStart: initNow, worldPos: new THREE.Vector3(), forward: new THREE.Vector3(1, 0, 0) }
-                ];
-                activeCarMeshes = [
-                    createFallbackSlotCar(0x2997ff),
-                    createFallbackSlotCar(0xff2d37)
-                ];
-                activeCarMeshes.forEach(mesh => trackGroup.add(mesh));
+                        if (glbFiles.length > 0) loadRealTrees(glbFiles);
+                        else loadRealTrees(['pino.glb', 'alamo.glb', 'Pino.glb', 'Alamo.glb', 'arbol.glb', 'Arbol.glb']);
+                    })
+                    .catch(() => {
+                        if (currentGenId === circuitGenId) {
+                            loadRealTrees(['pino.glb', 'alamo.glb', 'Pino.glb', 'Alamo.glb', 'arbol.glb', 'Arbol.glb']);
+                        }
+                    });
 
-                // Auto-carga fiable de coches GLB (jsDelivr sin límite + GitHub API + caché local)
+                // 8. DOS COCHES SLOT DE ALTA VELOCIDAD (MISMA CARGA GLB QUE 3d.html)
+                const nowMs = performance.now();
+                const carColors = [0x2997ff, 0xff2d37];
+                activeCarMeshes = [];
+                activeCars = carColors.map((hex, i) => {
+                    const mesh = createFallbackSlotCar(hex);
+                    trackGroup.add(mesh);
+                    activeCarMeshes.push(mesh);
+                    return {
+                        id: i + 1,
+                        lane: i,
+                        distance: (i === 0 ? 18 : 6) % totalTrackLen,
+                        baseSpeed: i === 0 ? 185 : 176,
+                        speed: i === 0 ? 185 : 176,
+                        lap: 1,
+                        lapStart: nowMs,
+                        worldPos: new THREE.Vector3(),
+                        forward: new THREE.Vector3(1, 0, 0)
+                    };
+                });
+
+                // Auto-carga exacta de coches GLB desde GitHub como en 3d.html
                 if (gltfLoader) {
                     let ghConfig = { owner: 'slotsoftware', repo: 'Telemetria', path: 'coches', branch: 'main' };
                     const savedGh = localStorage.getItem('slot_gh_config');
@@ -4270,192 +4290,143 @@
                         } catch (e) {}
                     }
 
-                    const branch = ghConfig.branch || 'main';
-                    const cleanPath = (ghConfig.path || '').replace(/^\/+|\/+$/g, '');
-                    const cacheKey = `slot_cached_car_glbs_${ghConfig.owner}_${ghConfig.repo}_${cleanPath}`;
-                    const jsdListUrl = `https://data.jsdelivr.com/v1/package/gh/${ghConfig.owner}/${ghConfig.repo}@${branch}/flat`;
-                    const ghApiUrl = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents${cleanPath ? '/' + cleanPath : ''}`;
-
-                    const getCarMirrorUrls = (fileName) => {
-                        const enc = encodeURIComponent(fileName);
-                        const rel = cleanPath ? `${cleanPath}/${enc}` : enc;
-                        return [
-                            `https://raw.githubusercontent.com/${ghConfig.owner}/${ghConfig.repo}/${branch}/${rel}`,
-                            `https://cdn.jsdelivr.net/gh/${ghConfig.owner}/${ghConfig.repo}@${branch}/${rel}`
-                        ];
-                    };
+                    const apiUrl = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents${ghConfig.path ? '/' + ghConfig.path : ''}`;
+                    const getRawCarUrl = (fileName) =>
+                        `https://raw.githubusercontent.com/${ghConfig.owner}/${ghConfig.repo}/${ghConfig.branch || 'main'}/${ghConfig.path ? ghConfig.path + '/' : ''}${fileName}`;
 
                     const loadedCarFlags = [false, false];
 
-                    const mountCarModel = (model, carIndex) => {
-                        const carRoot = activeCarMeshes[carIndex];
-                        if (!carRoot || !carRoot.children[0]) return false;
-                        const vg = carRoot.children[0];
-
-                        while (vg.children.length > 0) {
-                            const oldChild = vg.children[0];
-                            disposeGroup(oldChild);
-                            vg.remove(oldChild);
-                        }
-
-                        // Medir dimensiones originales antes de escalar
-                        model.position.set(0, 0, 0);
-                        model.rotation.set(0, 0, 0);
-                        model.scale.set(1, 1, 1);
-                        model.updateMatrixWorld(true);
-
-                        const boxOriginal = new THREE.Box3().setFromObject(model);
-                        if (boxOriginal.isEmpty()) return false;
-                        const sizeOriginal = boxOriginal.getSize(new THREE.Vector3());
-
-                        const targetLength = 13.2;
-                        const maxAllowedWidth = 6.5;
-                        const originalLength = Math.max(sizeOriginal.z, sizeOriginal.x) || 1;
-                        const originalWidth = Math.min(sizeOriginal.z, sizeOriginal.x) || 1;
-
-                        let scale = targetLength / originalLength;
-                        if ((originalWidth * scale) > maxAllowedWidth) {
-                            scale = maxAllowedWidth / originalWidth;
-                        }
-
-                        // Aplicar escala y orientación primero (igual que 3d.html)
-                        vg.rotation.set(0, Math.PI, 0);
-                        model.rotation.y = Math.PI;
-                        model.scale.set(scale, scale, scale);
-                        model.updateMatrixWorld(true);
-
-                        // Centrar X/Z y apoyar ruedas en Y = 0 usando la caja final ya escalada
-                        const boxFinal = new THREE.Box3().setFromObject(model);
-                        const centerFinal = boxFinal.getCenter(new THREE.Vector3());
-                        model.position.x -= centerFinal.x;
-                        model.position.z -= centerFinal.z;
-                        model.position.y -= boxFinal.min.y;
-
-                        model.traverse(child => {
-                            if (child.isMesh) {
-                                child.castShadow = true;
-                                child.receiveShadow = true;
-                                child.frustumCulled = false;
-                                if (child.material) {
-                                    const fixMat = (m) => {
-                                        if (m.metalness !== undefined) m.metalness = Math.min(m.metalness, 0.4);
-                                        if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.3);
-                                        m.needsUpdate = true;
-                                    };
-                                    if (Array.isArray(child.material)) child.material.forEach(fixMat);
-                                    else fixMat(child.material);
+                    const applyCarGLBToSlot = (rawUrl, carIndex) => {
+                        return fetch(rawUrl)
+                            .then(r => {
+                                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                                return r.blob();
+                            })
+                            .then(blob => new Promise((resolve) => {
+                                if (currentGenId !== circuitGenId || loadedCarFlags[carIndex]) {
+                                    resolve(false);
+                                    return;
                                 }
-                            }
-                        });
+                                const blobUrl = URL.createObjectURL(blob);
+                                gltfLoader.load(blobUrl, (gltf) => {
+                                    URL.revokeObjectURL(blobUrl);
+                                    if (currentGenId !== circuitGenId || loadedCarFlags[carIndex]) {
+                                        resolve(false);
+                                        return;
+                                    }
+                                    const carRoot = activeCarMeshes[carIndex];
+                                    if (!carRoot || !carRoot.children[0]) {
+                                        resolve(false);
+                                        return;
+                                    }
+                                    const vg = carRoot.children[0];
+                                    const model = gltf.scene;
 
-                        vg.add(model);
-                        loadedCarFlags[carIndex] = true;
-                        return true;
-                    };
+                                    while (vg.children.length > 0) {
+                                        const oldChild = vg.children[0];
+                                        disposeGroup(oldChild);
+                                        vg.remove(oldChild);
+                                    }
 
-                    const applyCarGLBToSlot = async (fileName, carIndex) => {
-                        if (currentGenId !== circuitGenId || loadedCarFlags[carIndex]) return false;
-                        const urls = getCarMirrorUrls(fileName);
-                        for (const url of urls) {
-                            try {
-                                const res = await fetch(url);
-                                if (!res.ok) continue;
-                                const buffer = await res.arrayBuffer();
-                                if (currentGenId !== circuitGenId || loadedCarFlags[carIndex]) return false;
-                                const ok = await new Promise((resolve) => {
-                                    gltfLoader.parse(
-                                        buffer,
-                                        '',
-                                        (gltf) => {
-                                            if (currentGenId !== circuitGenId || loadedCarFlags[carIndex]) {
-                                                resolve(false);
-                                                return;
+                                    // Cálculo exacto de escala y auto-suelo de 3d.html
+                                    model.position.set(0, 0, 0);
+                                    model.scale.set(1, 1, 1);
+                                    model.updateMatrixWorld(true);
+
+                                    const boxOriginal = new THREE.Box3().setFromObject(model);
+                                    const sizeOriginal = boxOriginal.getSize(new THREE.Vector3());
+                                    const centerOriginal = boxOriginal.getCenter(new THREE.Vector3());
+
+                                    model.position.x -= centerOriginal.x;
+                                    model.position.z -= centerOriginal.z;
+
+                                    const targetLength = 13.2;
+                                    const maxAllowedWidth = 6.5;
+                                    const originalLength = Math.max(sizeOriginal.z, sizeOriginal.x) || 1;
+                                    const originalWidth = Math.min(sizeOriginal.z, sizeOriginal.x) || 1;
+
+                                    let scale = targetLength / originalLength;
+                                    if ((originalWidth * scale) > maxAllowedWidth) {
+                                        scale = maxAllowedWidth / originalWidth;
+                                    }
+
+                                    model.scale.set(scale, scale, scale);
+                                    model.updateMatrixWorld(true);
+
+                                    const boxScaled = new THREE.Box3().setFromObject(model);
+                                    const bottomOffset = -boxScaled.min.y;
+                                    model.position.y += bottomOffset;
+
+                                    // Orientación idéntica a 3d.html (vg 180º + model 180º)
+                                    vg.rotation.set(0, Math.PI, 0);
+                                    model.rotation.y = Math.PI;
+
+                                    model.traverse(child => {
+                                        if (child.isMesh) {
+                                            child.castShadow = true;
+                                            child.receiveShadow = true;
+                                            child.frustumCulled = false;
+                                            if (child.material) {
+                                                const fixMat = (m) => {
+                                                    if (m.metalness !== undefined) m.metalness = Math.min(m.metalness, 0.4);
+                                                    if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.3);
+                                                    m.needsUpdate = true;
+                                                };
+                                                if (Array.isArray(child.material)) child.material.forEach(fixMat);
+                                                else fixMat(child.material);
                                             }
-                                            resolve(mountCarModel(gltf.scene, carIndex));
-                                        },
-                                        () => resolve(false)
-                                    );
+                                        }
+                                    });
+
+                                    vg.add(model);
+                                    loadedCarFlags[carIndex] = true;
+                                    resolve(true);
+                                }, undefined, () => {
+                                    URL.revokeObjectURL(blobUrl);
+                                    resolve(false);
                                 });
-                                if (ok) return true;
-                            } catch (e) {}
-                        }
-                        return false;
+                            }))
+                            .catch(() => false);
                     };
 
-                    const fetchCarFileList = async () => {
-                        // 1. jsDelivr Flat API (sin límite de 60 peticiones/hora)
-                        try {
-                            const res = await fetch(jsdListUrl);
-                            if (res.ok) {
-                                const data = await res.json();
-                                if (data && Array.isArray(data.files)) {
-                                    const prefix = cleanPath ? `/${cleanPath}/` : '/';
-                                    const files = data.files
-                                        .map(f => f.name)
-                                        .filter(n => n.startsWith(prefix))
-                                        .map(n => n.slice(prefix.length))
-                                        .filter(n => !n.includes('/') && (n.toLowerCase().endsWith('.glb') || n.toLowerCase().endsWith('.gltf')))
-                                        .sort((a, b) => a.localeCompare(b));
-                                    if (files.length > 0) {
-                                        localStorage.setItem(cacheKey, JSON.stringify(files));
-                                        return files;
-                                    }
+                    const loadFallbackCars = () => {
+                        const fallbacks = ['amartin.glb', 'seat_leon.glb', 'porsche.glb', 'audi.glb', 'coche1.glb', 'coche2.glb'];
+                        (async () => {
+                            for (const name of fallbacks) {
+                                if (currentGenId !== circuitGenId) return;
+                                if (!loadedCarFlags[0]) {
+                                    const ok = await applyCarGLBToSlot(getRawCarUrl(name), 0);
+                                    if (ok) continue;
                                 }
-                            }
-                        } catch (e) {}
-
-                        // 2. Respaldo: GitHub Contents API
-                        try {
-                            const res = await fetch(ghApiUrl);
-                            if (res.ok) {
-                                const data = await res.json();
-                                if (Array.isArray(data)) {
-                                    const files = data
-                                        .filter(f => f.name && (f.name.toLowerCase().endsWith('.glb') || f.name.toLowerCase().endsWith('.gltf')))
-                                        .map(f => f.name);
-                                    if (files.length > 0) {
-                                        localStorage.setItem(cacheKey, JSON.stringify(files));
-                                        return files;
-                                    }
+                                if (!loadedCarFlags[1]) {
+                                    await applyCarGLBToSlot(getRawCarUrl(name), 1);
                                 }
+                                if (loadedCarFlags[0] && loadedCarFlags[1]) break;
                             }
-                        } catch (e) {}
-
-                        // 3. Respaldo: caché local guardada de una carga anterior
-                        try {
-                            const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
-                            if (Array.isArray(cached) && cached.length > 0) return cached;
-                        } catch (e) {}
-
-                        // 4. Último recurso: nombres por defecto
-                        return ['amartin.glb', 'seat_leon.glb', 'porsche.glb', 'audi.glb', 'coche1.glb', 'coche2.glb'];
+                        })();
                     };
 
-                    (async () => {
-                        const glbFiles = await fetchCarFileList();
-                        if (currentGenId !== circuitGenId || !glbFiles.length) return;
-
-                        // Prioridad igual que en 3d.html (índices 8 y 9) + resto como respaldo automático
-                        const preferred1 = glbFiles.length > 8 ? glbFiles[8] : glbFiles[0];
-                        const preferred2 = glbFiles.length > 9 ? glbFiles[9] : (glbFiles.length > 1 ? glbFiles[1] : glbFiles[0]);
-                        const queue1 = [preferred1, ...glbFiles.filter(f => f !== preferred1)];
-                        const queue2 = [preferred2, ...glbFiles.filter(f => f !== preferred2)];
-
-                        await Promise.all([
-                            (async () => {
-                                for (const f of queue1) {
-                                    if (currentGenId !== circuitGenId || loadedCarFlags[0]) break;
-                                    if (await applyCarGLBToSlot(f, 0)) break;
+                    fetch(apiUrl)
+                        .then(res => res.ok ? res.json() : Promise.reject(res.status))
+                        .then(data => {
+                            if (currentGenId !== circuitGenId) return;
+                            if (Array.isArray(data)) {
+                                const glbFiles = data.filter(f => f.name.toLowerCase().endsWith('.glb') || f.name.toLowerCase().endsWith('.gltf'));
+                                if (glbFiles.length > 0) {
+                                    // Coche 1: índice 8 (9º archivo) o índice 0, igual que en 3d.html
+                                    const car1File = glbFiles.length > 8 ? glbFiles[8].name : glbFiles[0].name;
+                                    // Coche 2: índice 9 (10º archivo) o índice 1/0, igual que en 3d.html
+                                    const car2File = glbFiles.length > 9 ? glbFiles[9].name : (glbFiles.length > 1 ? glbFiles[1].name : glbFiles[0].name);
+                                    applyCarGLBToSlot(getRawCarUrl(car1File), 0);
+                                    applyCarGLBToSlot(getRawCarUrl(car2File), 1);
+                                    return;
                                 }
-                            })(),
-                            (async () => {
-                                for (const f of queue2) {
-                                    if (currentGenId !== circuitGenId || loadedCarFlags[1]) break;
-                                    if (await applyCarGLBToSlot(f, 1)) break;
-                                }
-                            })()
-                        ]);
-                    })();
+                            }
+                            loadFallbackCars();
+                        })
+                        .catch(() => {
+                            if (currentGenId === circuitGenId) loadFallbackCars();
+                        });
                 }
 
                 activeRails = rails;
