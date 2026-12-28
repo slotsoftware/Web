@@ -1211,7 +1211,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- FIREBASE SYNC MODULE (Original)                           -->
+    <!-- FIREBASE SYNC MODULE (Original + Avisos de Error)         -->
     <!-- ========================================================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1276,8 +1276,17 @@
                 if (snap.exists()) {
                     window.savedCloudTexts = snap.data();
                     localStorage.setItem('slot_cloud_texts', JSON.stringify(window.savedCloudTexts));
+                    if (window.currentLightboxMediaId) {
+                        const cap = document.getElementById('lightbox-caption-text');
+                        if (cap && !window.isAdmin) {
+                            cap.innerText = window.savedCloudTexts[window.currentLightboxMediaId] || window.currentLightboxMediaId;
+                        }
+                    }
                 }
-            }, () => {});
+            }, (err) => {
+                console.error('Error leyendo textos de galería:', err);
+                showAdminToast('⚠️ Error Firebase textos: ' + (err.code || err.message), true);
+            });
 
             onSnapshot(visitsDocRef, (snap) => {
                 setFirebaseStatus(true, '🟢 Firebase Conectado');
@@ -1305,8 +1314,15 @@
                     window.cloudProgramReviews = snap.data().programs;
                     localStorage.setItem('slot_cloud_reviews', JSON.stringify(window.cloudProgramReviews));
                     if (window.renderPrograms) window.renderPrograms();
+                    const revModal = document.getElementById('reviews-modal');
+                    if (revModal && !revModal.classList.contains('hidden') && window.currentReviewProgId && window.renderModalReviewsList) {
+                        window.renderModalReviewsList(window.currentReviewProgId);
+                    }
                 }
-            }, () => {});
+            }, (err) => {
+                console.error('Error leyendo valoraciones:', err);
+                showAdminToast('⚠️ Error Firebase valoraciones: ' + (err.code || err.message), true);
+            });
         }
 
         if (window.useFirebase) {
@@ -1315,7 +1331,11 @@
                     setupDatabaseListener();
                     if (window.SlotTracker) window.SlotTracker.syncToCloud();
                 } else {
-                    signInAnonymously(auth).catch(() => {});
+                    signInAnonymously(auth).catch((err) => {
+                        console.error('Error Auth anónima Firebase:', err);
+                        setFirebaseStatus(false, '🔴 Error Auth Firebase');
+                        showAdminToast('⚠️ Auth Firebase: ' + (err.code || err.message), true);
+                    });
                 }
             });
         }
@@ -1326,8 +1346,18 @@
             else next[mediaId] = text;
             window.savedCloudTexts = next;
             localStorage.setItem('slot_cloud_texts', JSON.stringify(next));
+            const cap = document.getElementById('lightbox-caption-text');
+            if (cap) cap.innerText = text.trim() || mediaId;
             if (window.useFirebase && auth?.currentUser) {
-                try { await setDoc(textsDocRef, next); showAdminToast("☁️ Texto sincronizado"); } catch (e) {}
+                try {
+                    await setDoc(textsDocRef, next);
+                    showAdminToast("☁️ Texto sincronizado");
+                } catch (e) {
+                    console.error('Error guardando texto:', e);
+                    showAdminToast("❌ No se pudo guardar en Firebase: " + (e.code || e.message), true);
+                }
+            } else {
+                showAdminToast("⚠️ Guardado solo local (sin sesión Firebase)", true);
             }
         };
 
@@ -1377,7 +1407,15 @@
             window.cloudProgramReviews = allReviewsObj;
             localStorage.setItem('slot_cloud_reviews', JSON.stringify(allReviewsObj));
             if (window.useFirebase && auth?.currentUser) {
-                try { await setDoc(reviewsDocRef, { programs: allReviewsObj }); } catch (e) {}
+                try {
+                    await setDoc(reviewsDocRef, { programs: allReviewsObj });
+                    showAdminToast("☁️ Valoración guardada en Firebase");
+                } catch (e) {
+                    console.error('Error guardando valoración:', e);
+                    showAdminToast("❌ Error Firebase al guardar opinión: " + (e.code || e.message), true);
+                }
+            } else {
+                showAdminToast("⚠️ Guardado solo local (sin sesión Firebase)", true);
             }
         };
     </script>
@@ -2374,22 +2412,86 @@
             document.getElementById('reviews-total-count').innerText = `${stats.count} ${t('reviewsCountWord')}`;
             document.getElementById('reviews-avg-stars').innerHTML = '★★★★★'.slice(0, Math.round(Number(stats.avg)));
             const container = document.getElementById('reviews-comments-list');
-            container.innerHTML = list.map(item => {
+            container.innerHTML = list.map((item, idx) => {
                 const localizedText = (item.id && defaultReviewTextsById[item.id] && defaultReviewTextsById[item.id][currentLang])
                     ? defaultReviewTextsById[item.id][currentLang]
                     : item.text;
                 const localizedDate = (!item.date || item.date === 'Reciente') ? t('reviewRecent') : item.date;
+                const adminActions = window.isAdmin ? `
+                    <div class="flex items-center gap-1.5 ml-2">
+                        <button type="button" onclick="editProgramReview('${progId}', ${idx})" class="bg-[#2997FF]/20 hover:bg-[#2997FF] text-blue-200 hover:text-white px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors" title="Editar comentario">✎ Editar</button>
+                        <button type="button" onclick="deleteProgramReview('${progId}', ${idx})" class="bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors" title="Borrar comentario">🗑️</button>
+                    </div>
+                ` : '';
                 return `
-                    <div class="bg-white/[0.05] p-3.5 rounded-2xl border border-white/10">
-                        <div class="flex justify-between items-center text-xs mb-1">
+                    <div id="rev-card-${progId}-${idx}" class="bg-white/[0.05] p-3.5 rounded-2xl border border-white/10">
+                        <div class="flex justify-between items-center text-xs mb-1 gap-2 flex-wrap">
                             <span class="font-bold text-white">${item.author} <span class="text-yellow-400 ml-1">${'★'.repeat(item.stars)}</span></span>
-                            <span class="text-[10px] text-gray-400">${localizedDate}</span>
+                            <div class="flex items-center">
+                                <span class="text-[10px] text-gray-400">${localizedDate}</span>
+                                ${adminActions}
+                            </div>
                         </div>
-                        <p class="text-xs text-gray-300">${localizedText}</p>
+                        <p id="rev-text-${progId}-${idx}" class="text-xs text-gray-300">${localizedText}</p>
+                        <div id="rev-edit-${progId}-${idx}" class="hidden mt-2 flex-col gap-2">
+                            <textarea id="rev-input-${progId}-${idx}" rows="2" class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/25 text-white text-xs outline-none resize-none"></textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" onclick="renderModalReviewsList('${progId}')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 text-[10px] font-bold cursor-pointer">Cancelar</button>
+                                <button type="button" onclick="saveEditedProgramReview('${progId}', ${idx})" class="px-3 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Guardar</button>
+                            </div>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
+        window.renderModalReviewsList = renderModalReviewsList;
+
+        function editProgramReview(progId, idx) {
+            if (!window.isAdmin) return;
+            const list = getProgramReviewsData()[progId] || [];
+            const item = list[idx];
+            if (!item) return;
+            const pEl = document.getElementById(`rev-text-${progId}-${idx}`);
+            const box = document.getElementById(`rev-edit-${progId}-${idx}`);
+            const inp = document.getElementById(`rev-input-${progId}-${idx}`);
+            if (!box || !inp) return;
+            inp.value = item.text || '';
+            if (pEl) pEl.classList.add('hidden');
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            inp.focus();
+        }
+        window.editProgramReview = editProgramReview;
+
+        function saveEditedProgramReview(progId, idx) {
+            if (!window.isAdmin) return;
+            const inp = document.getElementById(`rev-input-${progId}-${idx}`);
+            if (!inp) return;
+            const newText = inp.value.trim();
+            if (!newText) return;
+            const all = getProgramReviewsData();
+            if (!all[progId] || !all[progId][idx]) return;
+            all[progId][idx].text = newText;
+            // Si era un comentario por defecto (r1..r6), quitamos su id para que muestre el texto editado en todos los idiomas
+            if (all[progId][idx].id && defaultReviewTextsById[all[progId][idx].id]) {
+                all[progId][idx].id = 'rev_' + Date.now();
+            }
+            if (window.saveReviewsToCloud) window.saveReviewsToCloud(all);
+            renderModalReviewsList(progId);
+            renderPrograms();
+        }
+        window.saveEditedProgramReview = saveEditedProgramReview;
+
+        function deleteProgramReview(progId, idx) {
+            if (!window.isAdmin) return;
+            const all = getProgramReviewsData();
+            if (!all[progId] || !all[progId][idx]) return;
+            all[progId].splice(idx, 1);
+            if (window.saveReviewsToCloud) window.saveReviewsToCloud(all);
+            renderModalReviewsList(progId);
+            renderPrograms();
+        }
+        window.deleteProgramReview = deleteProgramReview;
 
         function submitProgramReview(e) {
             e.preventDefault();
