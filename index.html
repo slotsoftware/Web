@@ -2866,17 +2866,42 @@
             },
             async sendVisitPush() {
                 if (window.isAdmin || this.notifiedVisit || sessionStorage.getItem('slot_visit_notified')) return;
-                const topic = (window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || 'slotsoftware-avisos-7821').trim();
-                if (!topic) return;
+                // Evitar error Failed to fetch cuando se ejecuta en el iframe de vista previa (blob:)
+                if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) return;
                 this.notifiedVisit = true;
                 sessionStorage.setItem('slot_visit_notified', '1');
                 const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Móvil' : 'PC';
+
+                // 1) Aviso directo por correo electrónico usando Web3Forms (ya configurado en la web)
                 try {
-                    const msg = `${this.visitorCountry} · ${device} · ${this.startDate}`;
-                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('Nueva visita en SlotSoftware 3D')}`;
-                    await fetch(url, { method: 'POST', mode: 'no-cors', body: msg });
+                    await fetch('https://api.web3forms.com/submit', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            access_key: "c0e9fec2-1bda-4f09-b9ff-6f01e43c5857",
+                            subject: "👀 NUEVA VISITA - SLOTSOFTWARE 3D",
+                            from_name: "Monitor SlotSoftware",
+                            Ubicacion: this.visitorCountry,
+                            Dispositivo: device,
+                            Fecha_Hora: this.startDate
+                        })
+                    });
                 } catch (e) {
-                    console.error('Error enviando push de visita ntfy:', e);
+                    console.warn('No se pudo enviar aviso por correo:', e && e.message ? e.message : e);
+                }
+
+                // 2) Opcional: si tienes canal ntfy configurado, también envía push al móvil
+                const topic = (window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || 'slotsoftware-avisos-7821').trim();
+                if (!topic) return;
+                try {
+                    const msg = `Nueva visita en SlotSoftware 3D: ${this.visitorCountry} · ${device} · ${this.startDate}`;
+                    await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                        body: msg
+                    });
+                } catch (e) {
+                    console.warn('No se pudo enviar push de visita ntfy:', e && e.message ? e.message : e);
                 }
             },
             logAction(txt) {
@@ -2903,14 +2928,25 @@
                     if (window.showAdminToast) window.showAdminToast('⚠️ Escribe primero el nombre del canal ntfy', true);
                     return;
                 }
+                if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) {
+                    if (window.showAdminToast) window.showAdminToast('ℹ️ La vista previa bloquea ntfy.sh; pruébalo en tu web publicada.', true);
+                    return;
+                }
                 if (window.showAdminToast) window.showAdminToast('⏳ Enviando prueba a ' + topic + '...');
                 try {
-                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('SlotSoftware 3D OK')}`;
-                    await fetch(url, { method: 'POST', mode: 'no-cors', body: 'Notificación de prueba recibida correctamente.' });
-                    if (window.showAdminToast) window.showAdminToast('✅ Prueba enviada a ' + topic);
+                    const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                        body: 'SlotSoftware 3D OK: Notificación de prueba recibida correctamente.'
+                    });
+                    if (res.ok) {
+                        if (window.showAdminToast) window.showAdminToast('✅ Notificación enviada a ' + topic);
+                    } else {
+                        if (window.showAdminToast) window.showAdminToast('❌ ntfy respondió con error HTTP ' + res.status, true);
+                    }
                 } catch (e) {
-                    console.error('Error testMobilePush:', e);
-                    if (window.showAdminToast) window.showAdminToast('❌ Bloqueado por red o entorno sandbox', true);
+                    console.warn('Error testMobilePush:', e && e.message ? e.message : e);
+                    if (window.showAdminToast) window.showAdminToast('❌ Error de red/CORS: pruébalo fuera de la vista previa', true);
                 }
             }
         };
