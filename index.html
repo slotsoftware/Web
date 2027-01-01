@@ -2847,6 +2847,7 @@
             startTime: Date.now(),
             visitorCountry: '🌍 Detectando...',
             actions: new Set(),
+            notifiedVisit: false,
             async init() {
                 try {
                     const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
@@ -2860,7 +2861,23 @@
                     this.visitorCountry = '🌍 Visitante';
                 }
                 this.syncToCloud();
+                this.sendVisitPush();
                 setInterval(() => this.syncToCloud(), 30000);
+            },
+            async sendVisitPush() {
+                if (window.isAdmin || this.notifiedVisit || sessionStorage.getItem('slot_visit_notified')) return;
+                const topic = (window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || '').trim();
+                if (!topic) return;
+                this.notifiedVisit = true;
+                sessionStorage.setItem('slot_visit_notified', '1');
+                const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Móvil' : 'PC';
+                try {
+                    const msg = `${this.visitorCountry} · ${device} · ${this.startDate}`;
+                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('Nueva visita en SlotSoftware 3D')}&message=${encodeURIComponent(msg)}`;
+                    await fetch(url, { method: 'GET', mode: 'no-cors' });
+                } catch (e) {
+                    console.error('Error enviando push de visita ntfy:', e);
+                }
             },
             logAction(txt) {
                 this.actions.add(txt);
@@ -2880,12 +2897,21 @@
                 });
             },
             async testMobilePush() {
-                const topic = (document.getElementById('ntfy-topic-input')?.value || window.cloudNtfyTopic || '').trim();
-                if (!topic) return;
+                const inputVal = document.getElementById('ntfy-topic-input')?.value || '';
+                const topic = (inputVal || window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!topic) {
+                    if (window.showAdminToast) window.showAdminToast('⚠️ Escribe primero el nombre del canal ntfy', true);
+                    return;
+                }
+                if (window.showAdminToast) window.showAdminToast('⏳ Enviando prueba a ' + topic + '...');
                 try {
-                    await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, { method: 'POST', headers: { Title: 'SlotSoftware 3D OK' }, body: 'Notificación de prueba recibida.' });
-                    if (window.showAdminToast) window.showAdminToast('✅ Prueba enviada');
-                } catch (e) {}
+                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('SlotSoftware 3D OK')}&message=${encodeURIComponent('Notificación de prueba recibida correctamente.')}`;
+                    await fetch(url, { method: 'GET', mode: 'no-cors' });
+                    if (window.showAdminToast) window.showAdminToast('✅ Prueba enviada a ' + topic);
+                } catch (e) {
+                    console.error('Error testMobilePush:', e);
+                    if (window.showAdminToast) window.showAdminToast('❌ Bloqueado por red o entorno sandbox', true);
+                }
             }
         };
         window.SlotTracker = SlotTracker;
