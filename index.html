@@ -1129,7 +1129,7 @@
                 </div>
             </div>
             <div id="mobile-push-panel" class="hidden p-4 bg-[#121829] border-b border-[#2997FF]/30 flex flex-wrap items-center gap-2">
-                <input type="text" id="ntfy-topic-input" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs outline-none" placeholder="Canal secreto ntfy (ej: slotsoftware-avisos-7821)">
+                <input type="text" id="ntfy-topic-input" value="slotsoftware-avisos-7821" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs outline-none" placeholder="Canal secreto ntfy (ej: slotsoftware-avisos-7821)">
                 <button onclick="saveMobilePushConfig()" class="bg-[#2997FF] text-white font-bold px-3.5 py-1.5 rounded-xl text-xs cursor-pointer">Guardar</button>
                 <button onclick="SlotTracker.testMobilePush()" class="bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs cursor-pointer">Probar</button>
             </div>
@@ -1232,7 +1232,7 @@
         window.savedCloudTexts = JSON.parse(localStorage.getItem('slot_cloud_texts')) || {};
         window.cloudVisitsList = JSON.parse(localStorage.getItem('slot_cloud_visits')) || [];
         window.cloudTotalVisits = Number(localStorage.getItem('slot_cloud_total_visits')) || window.cloudVisitsList.length || 0;
-        window.cloudNtfyTopic = localStorage.getItem('slot_cloud_ntfy_topic') || '';
+        window.cloudNtfyTopic = localStorage.getItem('slot_cloud_ntfy_topic') || 'slotsoftware-avisos-7821';
         window.cloudProgramReviews = JSON.parse(localStorage.getItem('slot_cloud_reviews')) || null;
         window.firebaseSyncStatus = { ok: false, text: '⏳ Conectando a Firebase...' };
         window.useFirebase = false;
@@ -2866,15 +2866,15 @@
             },
             async sendVisitPush() {
                 if (window.isAdmin || this.notifiedVisit || sessionStorage.getItem('slot_visit_notified')) return;
-                const topic = (window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || '').trim();
+                const topic = (window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || 'slotsoftware-avisos-7821').trim();
                 if (!topic) return;
                 this.notifiedVisit = true;
                 sessionStorage.setItem('slot_visit_notified', '1');
                 const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Móvil' : 'PC';
                 try {
                     const msg = `${this.visitorCountry} · ${device} · ${this.startDate}`;
-                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('Nueva visita en SlotSoftware 3D')}&message=${encodeURIComponent(msg)}`;
-                    await fetch(url, { method: 'GET', mode: 'no-cors' });
+                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('Nueva visita en SlotSoftware 3D')}`;
+                    await fetch(url, { method: 'POST', mode: 'no-cors', body: msg });
                 } catch (e) {
                     console.error('Error enviando push de visita ntfy:', e);
                 }
@@ -2898,15 +2898,15 @@
             },
             async testMobilePush() {
                 const inputVal = document.getElementById('ntfy-topic-input')?.value || '';
-                const topic = (inputVal || window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                const topic = (inputVal || window.cloudNtfyTopic || localStorage.getItem('slot_cloud_ntfy_topic') || 'slotsoftware-avisos-7821').trim().replace(/[^a-zA-Z0-9_-]/g, '');
                 if (!topic) {
                     if (window.showAdminToast) window.showAdminToast('⚠️ Escribe primero el nombre del canal ntfy', true);
                     return;
                 }
                 if (window.showAdminToast) window.showAdminToast('⏳ Enviando prueba a ' + topic + '...');
                 try {
-                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('SlotSoftware 3D OK')}&message=${encodeURIComponent('Notificación de prueba recibida correctamente.')}`;
-                    await fetch(url, { method: 'GET', mode: 'no-cors' });
+                    const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('SlotSoftware 3D OK')}`;
+                    await fetch(url, { method: 'POST', mode: 'no-cors', body: 'Notificación de prueba recibida correctamente.' });
                     if (window.showAdminToast) window.showAdminToast('✅ Prueba enviada a ' + topic);
                 } catch (e) {
                     console.error('Error testMobilePush:', e);
