@@ -531,6 +531,9 @@
         <button onclick="openAnalyticsModal(true)" class="bg-white text-black px-2.5 py-0.5 rounded-full text-[10px] font-extrabold hover:bg-gray-100 cursor-pointer">
             📱 Push Móvil
         </button>
+        <button onclick="SlotTracker.testEmailAlert()" class="bg-emerald-400 text-black px-2.5 py-0.5 rounded-full text-[10px] font-extrabold hover:bg-emerald-300 cursor-pointer">
+            📧 Probar Correo
+        </button>
     </div>
 
     <!-- BARRA SUPERIOR FLOTANTE MACOS -->
@@ -2947,6 +2950,37 @@
                 } catch (e) {
                     console.warn('Error testMobilePush:', e && e.message ? e.message : e);
                     if (window.showAdminToast) window.showAdminToast('❌ Error de red/CORS: pruébalo fuera de la vista previa', true);
+                }
+            },
+            async testEmailAlert() {
+                if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) {
+                    if (window.showAdminToast) window.showAdminToast('ℹ️ La vista previa bloquea Web3Forms; pruébalo en tu web publicada.', true);
+                    return;
+                }
+                if (window.showAdminToast) window.showAdminToast('⏳ Enviando correo de prueba via Web3Forms...');
+                try {
+                    const res = await fetch('https://api.web3forms.com/submit', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            access_key: "c0e9fec2-1bda-4f09-b9ff-6f01e43c5857",
+                            subject: "🧪 PRUEBA DE AVISO - SLOTSOFTWARE 3D",
+                            from_name: "Monitor SlotSoftware",
+                            Ubicacion: this.visitorCountry,
+                            Dispositivo: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Móvil' : 'PC',
+                            Fecha_Hora: this.startDate,
+                            Mensaje: "Prueba manual desde el botón Admin."
+                        })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.success !== false) {
+                        if (window.showAdminToast) window.showAdminToast('✅ Correo de prueba enviado. Revisa bandeja/Spam.');
+                    } else {
+                        if (window.showAdminToast) window.showAdminToast('❌ Web3Forms: ' + (data.message || ('HTTP ' + res.status)), true);
+                    }
+                } catch (e) {
+                    console.warn('Error testEmailAlert:', e && e.message ? e.message : e);
+                    if (window.showAdminToast) window.showAdminToast('❌ Error de red enviando correo de prueba', true);
                 }
             }
         };
