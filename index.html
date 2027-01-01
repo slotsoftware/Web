@@ -2040,7 +2040,7 @@
         // Navegación con rueda del ratón y teclado
         window.addEventListener('wheel', (e) => {
             if (isAnyModalOpen() || isPure3D) return;
-            if (e.target.closest('.thin-scroll')) return;
+            if (e.target.closest('.thin-scroll') || e.target.closest('.cf-comments-preview')) return;
             if (wheelLock) return;
             const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
             if (Math.abs(delta) > 22) {
@@ -2071,7 +2071,7 @@
         }, { passive: true });
         window.addEventListener('touchend', (e) => {
             if (isAnyModalOpen() || isPure3D || e.changedTouches.length !== 1) return;
-            if (e.target.closest('#promo-carousel') || e.target.closest('#vertical-tools-carousel')) return;
+            if (e.target.closest('#promo-carousel') || e.target.closest('#vertical-tools-carousel') || e.target.closest('.cf-comments-preview')) return;
             const dx = globalTouchStartX - e.changedTouches[0].clientX;
             const dy = globalTouchStartY - e.changedTouches[0].clientY;
             if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -2201,7 +2201,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-yellow-400">★ Comentarios</span>
                                     <button onclick="openReviewsModal('${prog.id}'); event.stopPropagation();" class="text-[10px] text-[#2997FF] hover:underline font-semibold cursor-pointer">Ver todos</button>
                                 </div>
-                                <div class="cf-comments-preview space-y-2 overflow-y-auto thin-scroll max-h-[160px] pr-1"></div>
+                                <div class="cf-comments-preview space-y-2 overflow-y-auto overscroll-contain thin-scroll max-h-[160px] md:max-h-[210px] pr-1 touch-pan-y" onwheel="event.stopPropagation();" ontouchstart="event.stopPropagation();" ontouchmove="event.stopPropagation();"></div>
                             </div>
                         </div>
                     `;
