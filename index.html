@@ -66,7 +66,7 @@
 
     <style>
         :root {
-            color-scheme: dark;
+            color-scheme: light;
         }
         html, body {
             width: 100vw;
@@ -74,8 +74,8 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            background-color: #07080D;
-            color: #F5F5F7;
+            background-color: #F5F5F7;
+            color: #1D1D1F;
             font-family: 'Inter', sans-serif;
             -webkit-font-smoothing: antialiased;
             user-select: none;
@@ -99,19 +99,19 @@
             height: 100% !important;
         }
 
-        /* Viñeta sutil para legibilidad de UI sobre el 3D */
+        /* Viñeta clara estilo Apple para legibilidad de UI sobre el 3D */
         #stage-vignette {
             position: fixed;
             inset: 0;
             z-index: 2;
             pointer-events: none;
             background:
-                radial-gradient(ellipse 75% 65% at 50% 50%, rgba(7, 8, 13, 0.14) 0%, rgba(7, 8, 13, 0.72) 100%),
-                linear-gradient(180deg, rgba(7, 8, 13, 0.65) 0%, transparent 18%, transparent 80%, rgba(7, 8, 13, 0.78) 100%);
+                radial-gradient(ellipse 80% 70% at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(245, 245, 247, 0.52) 100%),
+                linear-gradient(180deg, rgba(245, 245, 247, 0.55) 0%, transparent 18%, transparent 82%, rgba(245, 245, 247, 0.6) 100%);
             transition: opacity 0.45s ease;
         }
         body.view-3d-only #stage-vignette {
-            opacity: 0.12;
+            opacity: 0.08;
         }
         body.view-3d-only #spatial-viewport,
         body.view-3d-only #edge-nav-prev,
@@ -180,49 +180,205 @@
             pointer-events: auto;
         }
 
-        /* Estilo Liquid Glass / macOS Pro */
+        /* Estilo Apple Liquid Glass Light / macOS */
         .glass-nav {
-            background: rgba(12, 14, 22, 0.68);
-            backdrop-filter: saturate(190%) blur(22px);
-            -webkit-backdrop-filter: saturate(190%) blur(22px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: saturate(180%) blur(24px);
+            -webkit-backdrop-filter: saturate(180%) blur(24px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
         }
         .mac-glass-panel {
-            background: linear-gradient(160deg, rgba(20, 24, 36, 0.78) 0%, rgba(11, 13, 20, 0.88) 100%);
-            backdrop-filter: blur(24px) saturate(175%);
-            -webkit-backdrop-filter: blur(24px) saturate(175%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(247, 247, 250, 0.90) 100%);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(0, 0, 0, 0.09);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 1);
+            color: #1D1D1F;
         }
         .mac-window-bar {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 242, 247, 0.82) 100%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
         }
         .mac-dock {
-            background: rgba(16, 19, 30, 0.78);
+            background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(26px) saturate(190%);
             -webkit-backdrop-filter: blur(26px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.1);
         }
 
-        /* Títulos Prometheus */
+        /* Flechas de navegación y carruseles de alto contraste sobre fondo claro */
+        #edge-nav-prev,
+        #edge-nav-next,
+        button[aria-label="Herramienta anterior"],
+        button[aria-label="Herramienta siguiente"] {
+            background-color: #1D1D1F !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(0, 0, 0, 0.18) !important;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24) !important;
+        }
+        #edge-nav-prev:hover,
+        #edge-nav-next:hover,
+        button[aria-label="Herramienta anterior"]:hover,
+        button[aria-label="Herramienta siguiente"]:hover {
+            background-color: #0071E3 !important;
+            color: #FFFFFF !important;
+        }
+        #edge-nav-prev svg,
+        #edge-nav-next svg,
+        button[aria-label="Herramienta anterior"] svg,
+        button[aria-label="Herramienta siguiente"] svg {
+            stroke: #FFFFFF !important;
+        }
+
+        /* Títulos Prometheus claros estilo Apple */
         .title-prometheus {
             font-family: 'Montserrat', sans-serif;
-            font-weight: 200;
+            font-weight: 300;
             text-transform: uppercase;
             letter-spacing: clamp(0.18em, 3vw, 0.58em);
-            background: linear-gradient(180deg, #FFFFFF 0%, #C6D0E4 100%);
+            background: linear-gradient(180deg, #1D1D1F 0%, #48484A 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             line-height: 1.08;
-            filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.8));
+            filter: none;
         }
         .title-bold {
             font-weight: 700;
-            background: linear-gradient(135deg, #FFFFFF 15%, #90D0FF 58%, #FF3B45 100%);
+            background: linear-gradient(135deg, #1D1D1F 10%, #0071E3 55%, #FF2D55 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        /* Alto contraste en textos y botones sobre fondo blanco Apple */
+        .mac-glass-panel .text-white,
+        .glass-nav .text-white,
+        .mac-dock .text-white {
+            color: #1D1D1F !important;
+        }
+        .mac-glass-panel .text-gray-200,
+        .mac-glass-panel .text-gray-300,
+        .glass-nav .text-gray-200,
+        .glass-nav .text-gray-300,
+        .mac-dock .text-gray-200,
+        .mac-dock .text-gray-300 {
+            color: #3A3A3C !important;
+        }
+        .mac-glass-panel .text-gray-400,
+        .mac-glass-panel .text-gray-500 {
+            color: #636366 !important;
+        }
+        .mac-glass-panel .text-blue-200,
+        .glass-nav .text-blue-200,
+        .mac-dock .text-blue-200 {
+            color: #005BB5 !important;
+        }
+        .mac-glass-panel .text-emerald-200,
+        .mac-glass-panel .text-emerald-300,
+        .glass-nav .text-emerald-300,
+        .mac-dock .text-emerald-200 {
+            color: #065F46 !important;
+        }
+        .mac-glass-panel .text-yellow-300,
+        .mac-glass-panel .text-yellow-400 {
+            color: #B45309 !important;
+        }
+        .mac-glass-panel .text-red-300,
+        .mac-dock .text-red-300 {
+            color: #C81E1E !important;
+        }
+        .mac-glass-panel .text-purple-300 {
+            color: #6D28D9 !important;
+        }
+        .mac-glass-panel .text-amber-200 {
+            color: #92400E !important;
+        }
+        .mac-glass-panel .bg-white\/\[0\.05\],
+        .mac-glass-panel .bg-white\/\[0\.06\],
+        .mac-glass-panel .bg-white\/\[0\.04\],
+        .glass-nav .bg-white\/10,
+        .mac-dock .bg-white\/10 {
+            background-color: rgba(0, 0, 0, 0.05) !important;
+            border-color: rgba(0, 0, 0, 0.1) !important;
+        }
+        .mac-glass-panel .bg-black\/35,
+        .mac-glass-panel .bg-black\/45,
+        .mac-glass-panel .bg-black\/30,
+        .mac-glass-panel .bg-black\/20 {
+            background-color: #F2F2F7 !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        .mac-glass-panel .bg-\[\#0B0D14\]\/80,
+        .mac-glass-panel .bg-\[\#0B0D14\]\/85,
+        .mac-glass-panel .bg-\[\#0B0D14\]\/90 {
+            background-color: #FFFFFF !important;
+        }
+        .mac-glass-panel .border-white\/10,
+        .mac-glass-panel .border-white\/12,
+        .mac-glass-panel .border-white\/15,
+        .mac-glass-panel .border-white\/20,
+        .glass-nav .border-white\/15 {
+            border-color: rgba(0, 0, 0, 0.12) !important;
+        }
+        .mac-glass-panel input,
+        .mac-glass-panel select,
+        .mac-glass-panel textarea,
+        .glass-nav select,
+        .glass-nav option {
+            background-color: #FFFFFF !important;
+            color: #1D1D1F !important;
+            border-color: rgba(0, 0, 0, 0.16) !important;
+        }
+        /* Botones sólidos y primarios con texto blanco nítido */
+        .bg-\[\#2997FF\],
+        .bg-\[\#003087\],
+        .bg-slot-red,
+        .bg-emerald-500,
+        .bg-emerald-600,
+        .btn-spectacular,
+        .bg-black\/60,
+        .bg-black\/65,
+        .bg-black\/75,
+        .dock-btn.bg-white,
+        .cf-gallery-btn,
+        .cf-acquire-btn,
+        #btn-view-3d {
+            color: #FFFFFF !important;
+        }
+        #btn-view-3d {
+            background-color: #0071E3 !important;
+            border-color: #0071E3 !important;
+        }
+        .cf-gallery-btn {
+            background-color: #1D1D1F !important;
+        }
+        .cf-gallery-btn:hover {
+            background-color: #3A3A3C !important;
+        }
+        .cf-vote-btn {
+            background-color: #FEF3C7 !important;
+            color: #92400E !important;
+            border-color: #F59E0B !important;
+        }
+        .cf-acquire-btn {
+            background-color: #0071E3 !important;
+            border-color: #0071E3 !important;
+        }
+        .cf-acquire-btn:hover {
+            background-color: #005BB5 !important;
+        }
+        .dock-btn.bg-white {
+            background-color: #1D1D1F !important;
+            color: #FFFFFF !important;
+        }
+        .legal-tab-btn.bg-\[\#2997FF\] {
+            background-color: #0071E3 !important;
+            color: #FFFFFF !important;
+        }
+        .cam-mode-btn.bg-\[\#2997FF\] {
+            background-color: #0071E3 !important;
+            color: #FFFFFF !important;
         }
 
         /* Botones espectaculares */
@@ -233,19 +389,19 @@
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -6px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.15);
         }
         .btn-apple:hover {
             transform: translateY(-2px) scale(1.03);
         }
 
         @keyframes pulse-glow-red {
-            0%, 100% { box-shadow: 0 8px 22px -4px rgba(255, 45, 55, 0.55), 0 0 16px 0 rgba(41, 151, 255, 0.25); }
-            50% { box-shadow: 0 12px 30px -2px rgba(255, 45, 55, 0.85), 0 0 26px 4px rgba(41, 151, 255, 0.48); }
+            0%, 100% { box-shadow: 0 8px 22px -4px rgba(0, 113, 227, 0.45); }
+            50% { box-shadow: 0 12px 28px -2px rgba(0, 113, 227, 0.7); }
         }
         .btn-spectacular {
-            background: linear-gradient(135deg, #FF2D37 0%, #D70015 55%, #0066CC 100%);
-            animation: pulse-glow-red 2.6s infinite ease-in-out;
+            background: linear-gradient(135deg, #0071E3 0%, #2997FF 60%, #007AFF 100%);
+            animation: pulse-glow-red 2.8s infinite ease-in-out;
         }
 
         /* Carrusel Coverflow 3D de Software */
@@ -326,15 +482,15 @@
 
         /* Sintetizador de Música (11 espectros) */
         #music-player {
-            background: linear-gradient(145deg, rgba(28, 33, 52, 0.9) 0%, rgba(14, 17, 27, 0.95) 100%);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1.5px solid rgba(255, 255, 255, 0.28);
-            box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 26px -5px rgba(0, 0, 0, 0.16);
         }
         #music-player.playing {
-            border-color: rgba(255, 45, 55, 0.85);
-            box-shadow: 0 10px 30px -4px rgba(255, 45, 55, 0.55), 0 0 20px rgba(41, 151, 255, 0.35);
+            border-color: rgba(0, 113, 227, 0.7);
+            box-shadow: 0 10px 28px -4px rgba(0, 113, 227, 0.32);
         }
         .eq-col {
             width: 2.5px;
@@ -346,14 +502,14 @@
         .eq-bar {
             width: 100%;
             min-height: 4px;
-            background: linear-gradient(to top, #2997FF 0%, #FF2D37 58%, #FFFFFF 100%);
+            background: linear-gradient(to top, #0071E3 0%, #2997FF 60%, #FF2D55 100%);
             border-radius: 999px;
             transition: height 0.04s linear;
         }
         .paused .eq-bar {
             height: 5px !important;
             opacity: 0.72;
-            background: linear-gradient(to top, #2997FF 0%, #FFFFFF 100%);
+            background: linear-gradient(to top, #0071E3 0%, #8E8E93 100%);
         }
 
         /* Bloqueo obligatorio de orientación horizontal (Móvil, Tablet, PC y Mac) */
@@ -362,7 +518,7 @@
             position: fixed;
             inset: 0;
             z-index: 99999;
-            background: radial-gradient(circle at 50% 28%, rgba(22, 28, 46, 0.98) 0%, rgba(5, 6, 10, 0.99) 100%);
+            background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.96) 0%, rgba(235, 237, 242, 0.98) 100%);
             backdrop-filter: blur(28px) saturate(180%);
             -webkit-backdrop-filter: blur(28px) saturate(180%);
         }
@@ -3177,11 +3333,11 @@
             if (!container || typeof THREE === 'undefined') return;
 
             const scene = new THREE.Scene();
-            let isDayMode = false;
+            let isDayMode = true;
             const nightBg = new THREE.Color(0x070a14);
-            const dayBg = new THREE.Color(0x60a5fa);
-            scene.background = nightBg.clone();
-            scene.fog = new THREE.Fog(0x070a14, 380, 1600);
+            const dayBg = new THREE.Color(0xffffff);
+            scene.background = dayBg.clone();
+            scene.fog = new THREE.Fog(0xffffff, 520, 1900);
 
             const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 1, 4000);
             const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -3191,14 +3347,14 @@
             renderer.shadowMap.type = THREE.PCFShadowMap;
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.0;
+            renderer.toneMappingExposure = 1.08;
             container.appendChild(renderer.domElement);
 
-            // Iluminación
-            const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95);
+            // Iluminación diurna suave estilo Apple
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.25);
             scene.add(hemiLight);
 
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.55);
             dirLight.position.set(160, 220, 110);
             dirLight.castShadow = true;
             dirLight.shadow.mapSize.width = 1024;
